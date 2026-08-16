@@ -1,0 +1,182 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { ThemeToggle } from "./theme";
+
+type Mode = "login" | "register";
+
+export function AuthForm({ mode }: { mode: Mode }) {
+  const router = useRouter();
+  const params = useSearchParams();
+  const isRegister = mode === "register";
+
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setBusy(true);
+
+    try {
+      const res = await fetch(`/api/auth/${mode}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+        }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.error ?? "Something went wrong.");
+        setBusy(false);
+        return;
+      }
+
+      const next = params.get("next");
+      router.replace(isRegister ? "/profile?welcome=1" : next || "/today");
+      router.refresh();
+    } catch {
+      setError("Can't reach the server. Check your connection.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="safe-top safe-bottom mx-auto flex min-h-svh w-full max-w-md flex-col px-5 pb-8">
+      <div className="flex justify-end pt-2">
+        <ThemeToggle className="h-11 w-11" />
+      </div>
+
+      <div className="flex flex-1 flex-col justify-center py-6">
+        <header className="rise mb-8">
+          <div className="clay mb-6 grid h-20 w-20 place-items-center rounded-[26px]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/icon.svg" alt="" width={52} height={52} className="rounded-2xl" />
+          </div>
+          <h1 className="text-[2.5rem] leading-[1.1] font-normal">
+            {isRegister ? "Start your\nfirst day." : "Welcome\nback."}
+          </h1>
+          <p className="mt-3 text-[1.0625rem] text-muted-foreground">
+            {isRegister
+              ? "Daily missions built around your goals, and a coach who knows them."
+              : "Your missions are waiting."}
+          </p>
+        </header>
+
+        <form onSubmit={onSubmit} className="rise flex flex-col gap-4">
+          {isRegister && (
+            <Field
+              id="name"
+              label="Your name"
+              value={name}
+              onChange={setName}
+              autoComplete="name"
+              placeholder="Kittiphong"
+              required
+            />
+          )}
+
+          <Field
+            id="email"
+            label="Email"
+            type="email"
+            value={email}
+            onChange={setEmail}
+            autoComplete="email"
+            inputMode="email"
+            placeholder="you@example.com"
+            required
+          />
+
+          <Field
+            id="password"
+            label="Password"
+            type="password"
+            value={password}
+            onChange={setPassword}
+            autoComplete={isRegister ? "new-password" : "current-password"}
+            placeholder={isRegister ? "At least 8 characters" : "Your password"}
+            hint={isRegister ? "At least 8 characters." : undefined}
+            required
+          />
+
+          {error && (
+            <p
+              role="alert"
+              className="rounded-2xl bg-destructive/12 px-4 py-3 text-[0.9375rem] font-semibold text-destructive"
+            >
+              {error}
+            </p>
+          )}
+
+          <button type="submit" disabled={busy} className="clay-btn mt-2 w-full">
+            {busy
+              ? isRegister
+                ? "Creating account…"
+                : "Signing in…"
+              : isRegister
+                ? "Create account"
+                : "Sign in"}
+          </button>
+        </form>
+
+        <p className="mt-7 text-center text-[0.9375rem] text-muted-foreground">
+          {isRegister ? "Already have an account? " : "New here? "}
+          <Link
+            href={isRegister ? "/login" : "/register"}
+            className="font-bold text-brand underline underline-offset-4"
+          >
+            {isRegister ? "Sign in" : "Create one"}
+          </Link>
+        </p>
+      </div>
+    </main>
+  );
+}
+
+function Field({
+  id,
+  label,
+  value,
+  onChange,
+  hint,
+  ...rest
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  hint?: string;
+} & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "id">) {
+  return (
+    <div>
+      {/* Visible label — never placeholder-only. */}
+      <label htmlFor={id} className="mb-2 block text-[0.9375rem] font-bold">
+        {label}
+      </label>
+      <input
+        id={id}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="clay-input"
+        aria-describedby={hint ? `${id}-hint` : undefined}
+        {...rest}
+      />
+      {hint && (
+        <p id={`${id}-hint`} className="mt-1.5 text-[0.8125rem] text-muted-foreground">
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}

@@ -1,0 +1,388 @@
+@import "tailwindcss";
+
+/* ─────────────────────────────────────────────────────────────
+   Design system: Claymorphism — "streak amber + habit green"
+   Generated with the ui-ux-pro-max design-system search, then
+   extended with a dark palette (Claymorphism is dark-conditional,
+   so dark tones are hand-tuned to hold 4.5:1 text contrast).
+
+   Dark is the default. `[data-theme="light"]` opts into light.
+   ───────────────────────────────────────────────────────────── */
+
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --c-primary: #f59e0b;
+  --c-on-primary: #1a1305;
+  --c-primary-deep: #b8770a;
+  --c-secondary: #fbbf24;
+  --c-on-secondary: #1a1305;
+  --c-accent: #34d399;
+  --c-on-accent: #042f22;
+  --c-accent-deep: #10805d;
+
+  --c-background: #14110c;
+  --c-foreground: #f5eee0;
+  --c-card: #1f1b14;
+  --c-card-foreground: #f5eee0;
+  --c-muted: #272117;
+  --c-muted-foreground: #b3a48c;
+  --c-border: #392f21;
+  --c-destructive: #f87171;
+  --c-on-destructive: #2a0a0a;
+  --c-ring: #f59e0b;
+
+  /* Clay shadow inputs — the whole system reads from these two. */
+  /* The brand hues are fill colours. As *text* on a surface they need to be
+     darker in light mode to clear 4.5:1, so they get their own tokens. */
+  --c-primary-text: #f59e0b;
+  --c-accent-text: #34d399;
+
+  /* BMI band tones — verified ≥4.5:1 against --c-muted in this theme. */
+  --c-band-under: #7dd3fc;
+  --c-band-ok: #34d399;
+  --c-band-over: #fbbf24;
+  --c-band-high: #fca5a5;
+
+  --clay-shade: rgba(0, 0, 0, 0.55);
+  --clay-light: rgba(255, 255, 255, 0.05);
+  --clay-rim: rgba(255, 255, 255, 0.04);
+  --clay-btn-ghost-deep: #0d0b07;
+
+  --page-glow-1: radial-gradient(120% 60% at 50% -10%, #2a2113 0%, transparent 62%);
+  --page-glow-2: radial-gradient(80% 40% at 100% 100%, #0d2c22 0%, transparent 60%);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Dark ink on the amber/green fills — white text on these hues only
+     reaches ~3.2:1, which fails 4.5:1 for button labels. */
+  --c-primary: #d97706;
+  --c-on-primary: #1a1305;
+  --c-primary-deep: #b45309;
+  --c-secondary: #f59e0b;
+  --c-on-secondary: #0f172a;
+  --c-accent: #059669;
+  --c-on-accent: #00231a;
+  --c-accent-deep: #047857;
+
+  --c-primary-text: #92400e;
+  --c-accent-text: #047857;
+
+  --c-band-under: #0369a1;
+  --c-band-ok: #047857;
+  --c-band-over: #b45309;
+  --c-band-high: #b91c1c;
+
+  --c-background: #fffbeb;
+  --c-foreground: #0f172a;
+  --c-card: #ffffff;
+  --c-card-foreground: #0f172a;
+  --c-muted: #fcf6f0;
+  --c-muted-foreground: #475569;
+  --c-border: #f3e3d0;
+  --c-destructive: #dc2626;
+  --c-on-destructive: #ffffff;
+  --c-ring: #d97706;
+
+  --clay-shade: rgba(120, 72, 20, 0.16);
+  --clay-light: rgba(255, 255, 255, 0.9);
+  --clay-rim: rgba(120, 72, 20, 0.04);
+  --clay-btn-ghost-deep: #e7d6bd;
+
+  --page-glow-1: radial-gradient(120% 60% at 50% -10%, #fff6e0 0%, transparent 60%);
+  --page-glow-2: radial-gradient(80% 40% at 100% 100%, #f0fdf4 0%, transparent 60%);
+}
+
+/* Map Tailwind's color utilities onto the runtime variables above, so
+   `bg-card` / `text-muted-foreground` follow the active theme. */
+@theme inline {
+  --color-primary: var(--c-primary);
+  --color-on-primary: var(--c-on-primary);
+  --color-secondary: var(--c-secondary);
+  --color-on-secondary: var(--c-on-secondary);
+  --color-accent: var(--c-accent);
+  --color-on-accent: var(--c-on-accent);
+  --color-background: var(--c-background);
+  --color-foreground: var(--c-foreground);
+  --color-card: var(--c-card);
+  --color-card-foreground: var(--c-card-foreground);
+  --color-muted: var(--c-muted);
+  --color-muted-foreground: var(--c-muted-foreground);
+  --color-border: var(--c-border);
+  --color-destructive: var(--c-destructive);
+  --color-on-destructive: var(--c-on-destructive);
+  --color-ring: var(--c-ring);
+
+  --font-display: var(--font-varela), ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  --font-sans: var(--font-nunito), system-ui, -apple-system, sans-serif;
+
+  --radius-clay: 22px;
+  --radius-clay-lg: 28px;
+
+  --ease-clay: cubic-bezier(0.34, 1.36, 0.64, 1);
+
+  /* Smallest phones (iPhone SE / mini) sit below this; everything from the
+     iPhone 12 mini up is above it. Tailwind's own `sm` is 640px, far too wide. */
+  --breakpoint-xs: 22.5rem;
+}
+
+/* While the theme flips, kill every transition for one frame. Without this,
+   properties mid-transition latch onto the outgoing theme's variable values,
+   and the whole UI sweeps colour for 200ms. */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
+}
+
+@layer base {
+  html {
+    /* Never disable zoom (a11y); 16px base stops iOS auto-zooming form fields. */
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--c-background);
+    color: var(--c-foreground);
+    font-family: var(--font-sans);
+    background-image: var(--page-glow-1), var(--page-glow-2);
+    background-attachment: fixed;
+    min-height: 100svh;
+    overscroll-behavior-y: none;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+  }
+
+  /* Keyboard focus stays visible everywhere — never removed. */
+  :focus-visible {
+    outline: 3px solid var(--c-ring);
+    outline-offset: 2px;
+    border-radius: 12px;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
+  input,
+  textarea,
+  select {
+    font-size: 16px; /* below this, iOS Safari zooms on focus */
+    font-family: inherit;
+  }
+}
+
+@layer components {
+  /* Clay surface: soft outer drop + light rim, no hard lines. */
+  .clay {
+    background: var(--c-card);
+    border-radius: var(--radius-clay);
+    box-shadow:
+      6px 8px 18px var(--clay-shade),
+      -5px -5px 14px var(--clay-light),
+      inset 0 1px 0 var(--clay-rim);
+  }
+
+  .clay-sunk {
+    background: var(--c-muted);
+    border-radius: var(--radius-clay);
+    box-shadow:
+      inset 4px 5px 10px var(--clay-shade),
+      inset -3px -3px 8px var(--clay-light);
+  }
+
+  /* Chunky pressable. Press feedback is a real transform, never a 0ms swap. */
+  .clay-press {
+    transition:
+      transform 200ms var(--ease-clay),
+      box-shadow 200ms ease-out,
+      background-color 200ms ease-out;
+  }
+
+  .clay-press:active:not(:disabled) {
+    transform: translateY(2px) scale(0.985);
+    box-shadow:
+      3px 4px 10px var(--clay-shade),
+      -2px -2px 8px var(--clay-light);
+  }
+
+  /* Minimum comfortable iOS touch target (44pt). */
+  .tap {
+    min-height: 44px;
+    min-width: 44px;
+  }
+
+  .clay-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 52px;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-clay);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    background: var(--c-primary);
+    color: var(--c-on-primary);
+    box-shadow:
+      0 6px 0 var(--c-primary-deep),
+      6px 10px 20px var(--clay-shade);
+    transition:
+      transform 200ms var(--ease-clay),
+      box-shadow 200ms ease-out,
+      opacity 200ms ease-out;
+  }
+
+  .clay-btn:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow:
+      0 2px 0 var(--c-primary-deep),
+      4px 6px 14px var(--clay-shade);
+  }
+
+  .clay-btn:disabled {
+    opacity: 0.5;
+  }
+
+  .clay-btn-accent {
+    background: var(--c-accent);
+    color: var(--c-on-accent);
+    box-shadow:
+      0 6px 0 var(--c-accent-deep),
+      6px 10px 20px var(--clay-shade);
+  }
+
+  .clay-btn-accent:active:not(:disabled) {
+    box-shadow:
+      0 2px 0 var(--c-accent-deep),
+      4px 6px 14px var(--clay-shade);
+  }
+
+  .clay-btn-ghost {
+    background: var(--c-card);
+    color: var(--c-foreground);
+    box-shadow:
+      0 5px 0 var(--clay-btn-ghost-deep),
+      5px 8px 16px var(--clay-shade);
+  }
+
+  .clay-btn-ghost:active:not(:disabled) {
+    box-shadow:
+      0 2px 0 var(--clay-btn-ghost-deep),
+      3px 5px 12px var(--clay-shade);
+  }
+
+  .clay-input {
+    width: 100%;
+    min-height: 52px;
+    padding: 0.875rem 1rem;
+    border-radius: 18px;
+    background: var(--c-muted);
+    color: var(--c-foreground);
+    box-shadow:
+      inset 3px 4px 8px var(--clay-shade),
+      inset -2px -2px 6px var(--clay-light);
+    transition: box-shadow 200ms ease-out;
+  }
+
+  .clay-input::placeholder {
+    color: var(--c-muted-foreground);
+    opacity: 0.8;
+  }
+
+  /* Brand-coloured text. Use these instead of text-primary / text-accent,
+     which are fill hues and fall to ~3.2:1 on light surfaces. */
+  .text-brand {
+    color: var(--c-primary-text);
+  }
+  .text-brand-accent {
+    color: var(--c-accent-text);
+  }
+
+  /* BMI band colours follow the theme, so the label stays legible on cream. */
+  .band-under {
+    color: var(--c-band-under);
+  }
+  .band-ok {
+    color: var(--c-band-ok);
+  }
+  .band-over {
+    color: var(--c-band-over);
+  }
+  .band-high {
+    color: var(--c-band-high);
+  }
+
+  /* iPhone notch / home-indicator insets. */
+  .safe-top {
+    padding-top: max(1rem, env(safe-area-inset-top));
+  }
+
+  .safe-bottom {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* Entrance stagger — the "Stagger List (Standard)" motion preset. */
+@keyframes clay-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.rise {
+  animation: clay-rise 420ms var(--ease-clay) both;
+}
+
+@keyframes clay-pulse {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.typing-dot {
+  animation: clay-pulse 1.1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Skip non-essential motion; render the final state immediately. */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .clay-press:active,
+  .clay-btn:active {
+    transform: none;
+  }
+}
