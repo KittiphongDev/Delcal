@@ -6,6 +6,7 @@ import { BodyCard } from "./body-card";
 import { ThemeToggle } from "./theme";
 import { BoltIcon, CATEGORY_ICONS, CheckIcon, FlameIcon, RefreshIcon } from "./icons";
 import { useI18n, useT } from "./i18n-provider";
+import { levelFromXp } from "@/lib/levels";
 import { CATEGORY_KEYS, type MissionCategory, type SafeUser } from "@/lib/types";
 import type { TranslationKey } from "@/lib/i18n";
 
@@ -153,6 +154,7 @@ export function TodayScreen() {
           icon={<BoltIcon width={18} height={18} />}
           label={t("today.xp")}
           value={String(user.stats.xp)}
+          suffix={t("level.short", { level: levelFromXp(user.stats.xp) })}
         />
         <ScoreCard label={t("today.today")} value={`${doneCount}/${total}`} />
       </div>

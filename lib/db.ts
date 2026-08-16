@@ -46,6 +46,8 @@ export function ensureIndexes(): Promise<void> {
     const [u, m, c] = await Promise.all([users(), missionDays(), chatMessages()]);
     await Promise.all([
       u.createIndex({ email: 1 }, { unique: true }),
+      // Backs the leaderboard's sort and its rank count.
+      u.createIndex({ "stats.xp": -1 }),
       m.createIndex({ userId: 1, date: 1 }, { unique: true }),
       c.createIndex({ userId: 1, createdAt: 1 }),
     ]);
