@@ -201,7 +201,11 @@ html[lang="th"] .clay-btn {
     font-family: var(--font-sans);
     background-image: var(--page-glow-1), var(--page-glow-2);
     background-attachment: fixed;
-    min-height: 100svh;
+    /* dvh, not svh. In an installed PWA svh excludes the top safe area (873px
+       of a 932px screen on a 15 Pro Max), so a short page produced a document
+       shorter than the screen and the fixed tab bar sat 59px above the bottom
+       edge. dvh matches the real viewport in standalone. */
+    min-height: 100dvh;
     overscroll-behavior-y: none;
   }
 
