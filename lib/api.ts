@@ -31,6 +31,14 @@ export function handler<A extends unknown[]>(
   };
 }
 
+/** 429 with a Retry-After header, so clients can back off properly. */
+export function tooMany(retryAfter: number) {
+  return NextResponse.json(
+    { error: "Too many requests.", code: "rate_limited", retryAfter },
+    { status: 429, headers: { "Retry-After": String(retryAfter) } },
+  );
+}
+
 export async function readJson<T>(req: Request): Promise<Partial<T>> {
   try {
     return (await req.json()) as Partial<T>;

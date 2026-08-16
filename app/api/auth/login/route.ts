@@ -2,9 +2,13 @@ import bcrypt from "bcryptjs";
 import { users } from "@/lib/db";
 import { setLanguageCookie, setSessionCookie, toSafeUser } from "@/lib/auth";
 import { DEFAULT_LOCALE } from "@/lib/i18n";
-import { fail, handler, ok, readJson } from "@/lib/api";
+import { fail, handler, ok, readJson, tooMany } from "@/lib/api";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
+
+/** A real bcrypt hash of a value nobody can supply, used to equalise timing. */
+const DUMMY_HASH = "$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy";
 
 interface Body {
   email: string;
@@ -21,11 +25,21 @@ export const POST = handler(async (req: Request) => {
     return fail("Enter your email and password.", 400, "credentials_required");
   }
 
+  // Slows credential stuffing without locking a real user out for long.
+  const limit = await rateLimit("login", clientIp(req), 15, 15 * 60 * 1000);
+  if (!limit.ok) return tooMany(limit.retryAfter);
+
   const col = await users();
   const user = await col.findOne({ email });
 
+  // Always run a hash comparison, even when the account doesn't exist —
+  // returning early would make "no such user" measurably faster than
+  // "wrong password" and leak which emails are registered.
+  const hash = user?.passwordHash ?? DUMMY_HASH;
+  const passwordMatches = await bcrypt.compare(password, hash);
+
   // Same message either way so the form can't be used to enumerate accounts.
-  if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
+  if (!user || !passwordMatches) {
     return fail("Wrong email or password.", 401, "credentials_invalid");
   }
 

@@ -29,6 +29,7 @@ export function ProfileScreen() {
   const [user, setUser] = useState<SafeUser | null>(null);
   const [goalsText, setGoalsText] = useState("");
   const [focus, setFocus] = useState("");
+  const [missionNotes, setMissionNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -56,6 +57,7 @@ export function ProfileScreen() {
     setUser(next);
     setGoalsText(next.profile.goals.join("\n"));
     setFocus(next.profile.focus);
+    setMissionNotes(next.profile.missionNotes ?? "");
   }
 
   async function patch(body: Record<string, unknown>) {
@@ -179,8 +181,31 @@ export function ProfileScreen() {
           className="clay-input resize-none leading-relaxed"
         />
 
+        <label
+          htmlFor="mission-notes"
+          className="mt-4 mb-1 block text-[0.9375rem] font-bold"
+        >
+          {t("profile.missionNotesLabel")}
+        </label>
+        <p
+          id="mission-notes-hint"
+          className="mb-2 text-[0.8125rem] text-muted-foreground"
+        >
+          {t("profile.missionNotesHint")}
+        </p>
+        <textarea
+          id="mission-notes"
+          rows={4}
+          value={missionNotes}
+          onChange={(e) => setMissionNotes(e.target.value)}
+          placeholder={t("profile.missionNotesPlaceholder")}
+          aria-describedby="mission-notes-hint"
+          maxLength={600}
+          className="clay-input resize-none leading-relaxed"
+        />
+
         <button
-          onClick={() => patch({ goals: goalsText.split("\n"), focus })}
+          onClick={() => patch({ goals: goalsText.split("\n"), focus, missionNotes })}
           disabled={saving}
           className="clay-btn mt-4 w-full"
         >
@@ -284,15 +309,6 @@ export function ProfileScreen() {
         <LogoutIcon width={20} height={20} />
         {t("profile.signOut")}
       </button>
-
-      {/* Temporary: reaches the layout diagnostics from inside the installed
-          app, which has no address bar. Remove once the tab-bar bug is closed. */}
-      <a
-        href="/debug"
-        className="mt-6 block text-center text-[0.75rem] text-muted-foreground underline underline-offset-4"
-      >
-        Layout debug
-      </a>
     </main>
   );
 }

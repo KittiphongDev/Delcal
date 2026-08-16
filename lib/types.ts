@@ -13,6 +13,8 @@ export type MissionCategory =
 export interface UserProfile {
   goals: string[];
   focus: string;
+  /** Free-text steer on what the daily missions should look like. */
+  missionNotes: string;
   difficulty: Difficulty;
   timezone: string;
   missionsPerDay: number;

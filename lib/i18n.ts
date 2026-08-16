@@ -167,6 +167,11 @@ const en = {
     "Get to 70 kg\nShip my side project\nRead 24 books this year",
   "profile.focusLabel": "Right now, what matters most?",
   "profile.focusPlaceholder": "Exams in three weeks, so mornings are tight.",
+  "profile.missionNotesLabel": "What kind of missions do you want?",
+  "profile.missionNotesHint":
+    "Say what to include or avoid — time of day, effort, equipment, anything.",
+  "profile.missionNotesPlaceholder":
+    "Keep workouts indoors, no gym.\nNothing longer than 30 minutes on weekdays.\nI like reading missions.",
   "profile.saveGoals": "Save goals",
   "profile.difficulty": "Difficulty",
   "profile.easy": "Easy",
@@ -195,6 +200,7 @@ const en = {
     "You've already completed a mission today — finish the day first.",
   "error.message_empty": "Say something first.",
   "error.message_long": "That message is too long.",
+  "error.rate_limited": "That's a lot at once — give it a minute and try again.",
   "error.unauthorized": "You're not signed in.",
   "error.server": "Something went wrong on our side.",
 } as const;
@@ -335,6 +341,11 @@ const th: Record<TranslationKey, string> = {
     "ลดน้ำหนักให้เหลือ 70 กก.\nทำโปรเจกต์ส่วนตัวให้เสร็จ\nอ่านหนังสือ 24 เล่มในปีนี้",
   "profile.focusLabel": "ตอนนี้อะไรสำคัญที่สุด?",
   "profile.focusPlaceholder": "อีกสามสัปดาห์จะสอบ ตอนเช้าเลยไม่ค่อยมีเวลา",
+  "profile.missionNotesLabel": "อยากได้ภารกิจแบบไหน?",
+  "profile.missionNotesHint":
+    "บอกได้เลยว่าอยากได้หรือไม่อยากได้แบบไหน ช่วงเวลา ความหนัก อุปกรณ์ อะไรก็ได้",
+  "profile.missionNotesPlaceholder":
+    "ออกกำลังกายในบ้าน ไม่เข้ายิม\nวันธรรมดาขออันที่ไม่เกิน 30 นาที\nชอบภารกิจอ่านหนังสือ",
   "profile.saveGoals": "บันทึกเป้าหมาย",
   "profile.difficulty": "ระดับความยาก",
   "profile.easy": "ง่าย",
@@ -361,6 +372,7 @@ const th: Record<TranslationKey, string> = {
   "error.day_started": "วันนี้คุณทำภารกิจไปแล้ว ทำให้ครบก่อนนะ",
   "error.message_empty": "พิมพ์ข้อความก่อน",
   "error.message_long": "ข้อความยาวเกินไป",
+  "error.rate_limited": "ทำถี่เกินไป รอสักครู่แล้วลองใหม่",
   "error.unauthorized": "คุณยังไม่ได้เข้าสู่ระบบ",
   "error.server": "เกิดข้อผิดพลาดจากระบบ",
 };
