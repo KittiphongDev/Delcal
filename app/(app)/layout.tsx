@@ -3,10 +3,10 @@ import { TabBar } from "@/components/tab-bar";
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto w-full max-w-md">
-      {/* Bottom padding clears the fixed tab bar plus the home indicator.
-          --safe-b is 0 in a browser tab, where Safari's toolbar already
-          covers that strip. */}
-      <div className="min-h-svh pb-[calc(5.5rem+var(--safe-b))]">{children}</div>
+      {/* Clears the 77px tab bar. Flat value — reading the safe-area inset
+          left an empty strip under the bar on iOS. Kept in step with the
+          coach composer's bottom offset. */}
+      <div className="min-h-svh pb-[5.5rem]">{children}</div>
       <TabBar />
     </div>
   );

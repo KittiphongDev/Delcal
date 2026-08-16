@@ -179,7 +179,7 @@ export function CoachScreen() {
       </div>
 
       {/* Composer sits above the tab bar, clear of the home indicator. */}
-      <div className="sticky bottom-[calc(4.75rem+var(--safe-b))] z-30 -mx-4 mt-3 bg-background/85 px-4 pt-2 pb-2 backdrop-blur-xl xs:-mx-5 xs:px-5">
+      <div className="sticky bottom-[4.75rem] z-30 -mx-4 mt-3 bg-background/85 px-4 pt-2 pb-2 backdrop-blur-xl xs:-mx-5 xs:px-5">
         <form
           onSubmit={(e) => {
             e.preventDefault();
