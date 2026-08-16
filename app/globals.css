@@ -146,6 +146,21 @@
   transition: none !important;
 }
 
+/* Bottom safe-area inset.
+   A normal Safari tab needs none — the browser's own toolbar already occupies
+   that strip, and adding the inset there lifted the bar off the bottom.
+   Installed to the home screen there is no toolbar, so the home-indicator
+   strip is real and the bar has to reach into it. */
+:root {
+  --safe-b: 0px;
+}
+
+@media (display-mode: standalone), (display-mode: fullscreen) {
+  :root {
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+}
+
 /* Thai swaps in Thai-capable faces. Scoped to the lang attribute so English
    users never download them. Specificity beats the :root that @theme emits. */
 html[lang="th"] {
@@ -412,7 +427,7 @@ html[lang="th"] .clay-btn {
   }
 
   .safe-bottom {
-    padding-bottom: 0.75rem;
+    padding-bottom: max(0.75rem, var(--safe-b));
   }
 }
 

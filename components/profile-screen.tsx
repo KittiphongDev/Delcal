@@ -284,6 +284,15 @@ export function ProfileScreen() {
         <LogoutIcon width={20} height={20} />
         {t("profile.signOut")}
       </button>
+
+      {/* Temporary: reaches the layout diagnostics from inside the installed
+          app, which has no address bar. Remove once the tab-bar bug is closed. */}
+      <a
+        href="/debug"
+        className="mt-6 block text-center text-[0.75rem] text-muted-foreground underline underline-offset-4"
+      >
+        Layout debug
+      </a>
     </main>
   );
 }
