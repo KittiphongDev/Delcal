@@ -1,4 +1,5 @@
 import type { ObjectId } from "mongodb";
+import type { Locale, TranslationKey } from "./i18n";
 
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -15,6 +16,8 @@ export interface UserProfile {
   difficulty: Difficulty;
   timezone: string;
   missionsPerDay: number;
+  /** Drives the UI, generated missions and the coach's replies. */
+  language: Locale;
   /** Centimetres. null until the user fills it in. */
   heightCm: number | null;
   /** Kilograms. null until the user fills it in. */
@@ -85,17 +88,17 @@ export function bmi(profile: Pick<UserProfile, "heightCm" | "weightKg">): number
   return Math.round((weightKg / (m * m)) * 10) / 10;
 }
 
-export function bmiBand(value: number): { label: string; tone: string } {
-  if (value < 18.5) return { label: "Underweight", tone: "band-under" };
-  if (value < 25) return { label: "Healthy", tone: "band-ok" };
-  if (value < 30) return { label: "Overweight", tone: "band-over" };
-  return { label: "Obese", tone: "band-high" };
+export function bmiBand(value: number): { key: TranslationKey; tone: string } {
+  if (value < 18.5) return { key: "bmi.under", tone: "band-under" };
+  if (value < 25) return { key: "bmi.ok", tone: "band-ok" };
+  if (value < 30) return { key: "bmi.over", tone: "band-over" };
+  return { key: "bmi.high", tone: "band-high" };
 }
 
-export const CATEGORY_LABELS: Record<MissionCategory, string> = {
-  body: "Body",
-  mind: "Mind",
-  work: "Work",
-  discipline: "Discipline",
-  connection: "Connection",
+export const CATEGORY_KEYS: Record<MissionCategory, TranslationKey> = {
+  body: "category.body",
+  mind: "category.mind",
+  work: "category.work",
+  discipline: "category.discipline",
+  connection: "category.connection",
 };

@@ -5,17 +5,24 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { ThemePicker } from "./theme";
 import { BodyCard } from "./body-card";
 import { LogoutIcon } from "./icons";
+import { useI18n } from "./i18n-provider";
+import { LOCALES, LOCALE_NAMES, type Locale, type TranslationKey } from "@/lib/i18n";
 import type { Difficulty, SafeUser } from "@/lib/types";
 
-const DIFFICULTIES: { value: Difficulty; label: string; hint: string }[] = [
-  { value: "easy", label: "Easy", hint: "Gentle. Build the habit first." },
-  { value: "medium", label: "Medium", hint: "Real effort, still sustainable." },
-  { value: "hard", label: "Hard", hint: "Push me. No excuses." },
+const DIFFICULTIES: {
+  value: Difficulty;
+  label: TranslationKey;
+  hint: TranslationKey;
+}[] = [
+  { value: "easy", label: "profile.easy", hint: "profile.easyHint" },
+  { value: "medium", label: "profile.medium", hint: "profile.mediumHint" },
+  { value: "hard", label: "profile.hard", hint: "profile.hardHint" },
 ];
 
 export function ProfileScreen() {
   const router = useRouter();
   const params = useSearchParams();
+  const { t, tError, locale, setLocale } = useI18n();
   const welcome = params.get("welcome") === "1";
 
   const [user, setUser] = useState<SafeUser | null>(null);
@@ -30,12 +37,18 @@ export function ProfileScreen() {
       try {
         const res = await fetch("/api/profile", { cache: "no-store" });
         const json = await res.json();
-        if (!res.ok) throw new Error(json.error ?? "Couldn't load your profile.");
+        if (!res.ok) throw new Error(tError(json, "profile.loadFailed"));
         applyUser(json.user);
+        // The account is the source of truth if this device disagrees.
+        if (json.user.profile.language && json.user.profile.language !== locale) {
+          setLocale(json.user.profile.language);
+        }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Couldn't load your profile.");
+        setError(err instanceof Error ? err.message : t("profile.loadFailed"));
       }
     })();
+    // Runs once on mount; the locale check inside is intentionally a one-off sync.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   function applyUser(next: SafeUser) {
@@ -55,15 +68,24 @@ export function ProfileScreen() {
         body: JSON.stringify(body),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Couldn't save.");
+      if (!res.ok) throw new Error(tError(json, "body.saveFailed"));
       setUser(json.user);
       setSaved(true);
       setTimeout(() => setSaved(false), 2200);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't save.");
+      setError(err instanceof Error ? err.message : t("body.saveFailed"));
     } finally {
       setSaving(false);
     }
+  }
+
+  /** Switches the UI immediately, then saves the choice to the account. */
+  async function changeLanguage(next: Locale) {
+    if (next === locale) return;
+    setLocale(next);
+    await patch({ language: next });
+    // Server-rendered bits (the <html lang> attribute) need a refresh to catch up.
+    router.refresh();
   }
 
   async function logout() {
@@ -101,20 +123,22 @@ export function ProfileScreen() {
 
       {welcome && (
         <div className="clay rise mb-4 border-l-4 border-accent p-5">
-          <h2 className="text-[1.125rem] font-normal">Welcome to Delcal.</h2>
+          <h2 className="text-[1.125rem] font-normal">{t("profile.welcomeTitle")}</h2>
           <p className="mt-1.5 text-[0.9375rem] text-muted-foreground">
-            Add a few goals below — your missions and your coach are built from them.
-            You can change these any time.
+            {t("profile.welcomeBody")}
           </p>
         </div>
       )}
 
       {/* 2x2 on the smallest phones, one row from 360px up. */}
       <div className="mb-4 grid grid-cols-2 gap-2 xs:grid-cols-4 xs:gap-2.5">
-        <Stat label="Streak" value={String(user.stats.streak)} />
-        <Stat label="Best" value={String(user.stats.longestStreak)} />
-        <Stat label="Missions" value={String(user.stats.totalMissionsDone)} />
-        <Stat label="XP" value={String(user.stats.xp)} />
+        <Stat label={t("profile.streak")} value={String(user.stats.streak)} />
+        <Stat label={t("profile.best")} value={String(user.stats.longestStreak)} />
+        <Stat
+          label={t("profile.missions")}
+          value={String(user.stats.totalMissionsDone)}
+        />
+        <Stat label={t("profile.xp")} value={String(user.stats.xp)} />
       </div>
 
       <div className="mb-4">
@@ -122,31 +146,31 @@ export function ProfileScreen() {
       </div>
 
       <section className="clay mb-4 p-5">
-        <h2 className="text-[1.25rem] font-normal">Your goals</h2>
+        <h2 className="text-[1.25rem] font-normal">{t("profile.goalsHeading")}</h2>
         <p className="mt-1 mb-3 text-[0.875rem] text-muted-foreground">
-          One per line. These drive every mission you get.
+          {t("profile.goalsHint")}
         </p>
         <label htmlFor="goals" className="sr-only">
-          Goals, one per line
+          {t("profile.goalsLabel")}
         </label>
         <textarea
           id="goals"
           rows={5}
           value={goalsText}
           onChange={(e) => setGoalsText(e.target.value)}
-          placeholder={"Get to 70 kg\nShip my side project\nRead 24 books this year"}
+          placeholder={t("profile.goalsPlaceholder")}
           className="clay-input resize-none leading-relaxed"
         />
 
         <label htmlFor="focus" className="mt-4 mb-2 block text-[0.9375rem] font-bold">
-          Right now, what matters most?
+          {t("profile.focusLabel")}
         </label>
         <textarea
           id="focus"
           rows={2}
           value={focus}
           onChange={(e) => setFocus(e.target.value)}
-          placeholder="Exams in three weeks, so mornings are tight."
+          placeholder={t("profile.focusPlaceholder")}
           className="clay-input resize-none leading-relaxed"
         />
 
@@ -155,12 +179,16 @@ export function ProfileScreen() {
           disabled={saving}
           className="clay-btn mt-4 w-full"
         >
-          {saving ? "Saving…" : saved ? "Saved" : "Save goals"}
+          {saving
+            ? t("common.saving")
+            : saved
+              ? t("common.saved")
+              : t("profile.saveGoals")}
         </button>
       </section>
 
       <section className="clay mb-4 p-5">
-        <h2 className="text-[1.25rem] font-normal">Difficulty</h2>
+        <h2 className="text-[1.25rem] font-normal">{t("profile.difficulty")}</h2>
         <div className="mt-3 flex flex-col gap-2.5">
           {DIFFICULTIES.map((option) => {
             const active = user.profile.difficulty === option.value;
@@ -174,9 +202,9 @@ export function ProfileScreen() {
                   active ? "clay text-brand" : "clay-sunk"
                 }`}
               >
-                <span className="block text-[1rem] font-bold">{option.label}</span>
+                <span className="block text-[1rem] font-bold">{t(option.label)}</span>
                 <span className="block text-[0.8125rem] text-muted-foreground">
-                  {option.hint}
+                  {t(option.hint)}
                 </span>
               </button>
             );
@@ -184,7 +212,7 @@ export function ProfileScreen() {
         </div>
 
         <label htmlFor="count" className="mt-5 mb-2 block text-[0.9375rem] font-bold">
-          Missions per day:{" "}
+          {t("profile.perDay")}{" "}
           <span className="text-brand">{user.profile.missionsPerDay}</span>
         </label>
         <input
@@ -198,14 +226,45 @@ export function ProfileScreen() {
           className="h-11 w-full accent-[var(--c-primary)]"
         />
         <p className="text-[0.8125rem] text-muted-foreground">
-          Takes effect on your next set of missions.
+          {t("profile.perDayHint")}
         </p>
       </section>
 
       <section className="clay mb-4 p-5">
-        <h2 className="text-[1.25rem] font-normal">Appearance</h2>
+        <h2 className="text-[1.25rem] font-normal">{t("profile.language")}</h2>
         <p className="mt-1 mb-3 text-[0.875rem] text-muted-foreground">
-          Device follows your iPhone&rsquo;s light/dark setting automatically.
+          {t("profile.languageHint")}
+        </p>
+        <div
+          role="radiogroup"
+          aria-label={t("profile.language")}
+          className="clay-sunk flex gap-1.5 p-1.5"
+        >
+          {LOCALES.map((option) => {
+            const active = locale === option;
+            return (
+              <button
+                key={option}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                lang={option}
+                onClick={() => changeLanguage(option)}
+                className={`tap flex-1 rounded-[16px] px-3 text-[0.9375rem] font-bold transition-colors duration-200 ${
+                  active ? "clay text-brand" : "text-muted-foreground"
+                }`}
+              >
+                {LOCALE_NAMES[option]}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section className="clay mb-4 p-5">
+        <h2 className="text-[1.25rem] font-normal">{t("theme.heading")}</h2>
+        <p className="mt-1 mb-3 text-[0.875rem] text-muted-foreground">
+          {t("theme.hint")}
         </p>
         <ThemePicker />
       </section>
@@ -218,7 +277,7 @@ export function ProfileScreen() {
 
       <button onClick={logout} className="clay-btn clay-btn-ghost w-full text-destructive">
         <LogoutIcon width={20} height={20} />
-        Sign out
+        {t("profile.signOut")}
       </button>
     </main>
   );

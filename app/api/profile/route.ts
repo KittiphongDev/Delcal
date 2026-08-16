@@ -1,6 +1,7 @@
 import { users } from "@/lib/db";
-import { requireUser, toSafeUser } from "@/lib/auth";
+import { requireUser, setLanguageCookie, toSafeUser } from "@/lib/auth";
 import { handler, ok, readJson } from "@/lib/api";
+import { isLocale } from "@/lib/i18n";
 import type { Difficulty, UserProfile } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -53,6 +54,12 @@ export const PATCH = handler(async (req: Request) => {
 
   if (typeof body.timezone === "string" && body.timezone) {
     set["profile.timezone"] = body.timezone;
+  }
+
+  if (isLocale(body.language)) {
+    set["profile.language"] = body.language;
+    // Keep the cookie in step so server renders match the account setting.
+    await setLanguageCookie(body.language);
   }
 
   const height = clampNumber(body.heightCm, 50, 260);

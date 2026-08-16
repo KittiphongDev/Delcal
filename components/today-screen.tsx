@@ -5,7 +5,9 @@ import Link from "next/link";
 import { BodyCard } from "./body-card";
 import { ThemeToggle } from "./theme";
 import { BoltIcon, CATEGORY_ICONS, CheckIcon, FlameIcon, RefreshIcon } from "./icons";
-import { CATEGORY_LABELS, type MissionCategory, type SafeUser } from "@/lib/types";
+import { useI18n, useT } from "./i18n-provider";
+import { CATEGORY_KEYS, type MissionCategory, type SafeUser } from "@/lib/types";
+import type { TranslationKey } from "@/lib/i18n";
 
 interface Mission {
   id: string;
@@ -30,6 +32,7 @@ interface Payload {
 }
 
 export function TodayScreen() {
+  const { t, tError } = useI18n();
   const [data, setData] = useState<Payload | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -40,12 +43,12 @@ export function TodayScreen() {
     try {
       const res = await fetch("/api/missions", { cache: "no-store" });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Couldn't load your missions.");
+      if (!res.ok) throw new Error(tError(json, "today.loadFailed"));
       setData(json);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't load your missions.");
+      setError(err instanceof Error ? err.message : t("today.loadFailed"));
     }
-  }, []);
+  }, [t, tError]);
 
   useEffect(() => {
     load();
@@ -73,14 +76,14 @@ export function TodayScreen() {
         body: JSON.stringify({ missionId: mission.id, done: next, date: data.day.date }),
       });
       const json = await res.json();
-      if (!res.ok) throw new Error(json.error ?? "Couldn't save that.");
+      if (!res.ok) throw new Error(tError(json, "today.saveFailed"));
       setData((prev) =>
         prev
           ? { ...prev, day: json.day, streak: json.streak, user: { ...prev.user, stats: json.stats } }
           : prev,
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't save that.");
+      setError(err instanceof Error ? err.message : t("today.saveFailed"));
       load(); // roll back to server truth
     }
   }
@@ -93,12 +96,12 @@ export function TodayScreen() {
       const res = await fetch("/api/missions/regenerate", { method: "POST" });
       const json = await res.json();
       if (!res.ok) {
-        setNotice(json.error ?? "Couldn't rebuild today.");
+        setNotice(tError(json, "today.regenerateFailed"));
         return;
       }
       setData((prev) => (prev ? { ...prev, day: json.day } : prev));
     } catch {
-      setNotice("Couldn't rebuild today.");
+      setNotice(t("today.regenerateFailed"));
     } finally {
       setRegenerating(false);
     }
@@ -110,7 +113,7 @@ export function TodayScreen() {
         <div className="clay mt-8 p-6 text-center">
           <p className="font-semibold text-destructive">{error}</p>
           <button onClick={load} className="clay-btn clay-btn-ghost mt-4">
-            Try again
+            {t("common.tryAgain")}
           </button>
         </div>
       </Shell>
@@ -133,7 +136,7 @@ export function TodayScreen() {
             {pretty}
           </p>
           <h1 className="mt-1 text-[2rem] leading-tight font-normal">
-            {greeting()}, {user.name.split(" ")[0]}
+            {t(greetingKey())}, {user.name.split(" ")[0]}
           </h1>
         </div>
         <ThemeToggle className="mt-1 h-11 w-11 shrink-0" />
@@ -142,16 +145,16 @@ export function TodayScreen() {
       <div className="mb-4 flex gap-2 xs:gap-2.5">
         <ScoreCard
           icon={<FlameIcon width={18} height={18} />}
-          label="Streak"
+          label={t("today.streak")}
           value={String(streak)}
-          suffix={streak === 1 ? "day" : "days"}
+          suffix={t(streak === 1 ? "today.day" : "today.days")}
         />
         <ScoreCard
           icon={<BoltIcon width={18} height={18} />}
-          label="XP"
+          label={t("today.xp")}
           value={String(user.stats.xp)}
         />
-        <ScoreCard label="Today" value={`${doneCount}/${total}`} />
+        <ScoreCard label={t("today.today")} value={`${doneCount}/${total}`} />
       </div>
 
       <div className="mb-4">
@@ -177,7 +180,7 @@ export function TodayScreen() {
           aria-valuenow={doneCount}
           aria-valuemin={0}
           aria-valuemax={total}
-          aria-label={`${doneCount} of ${total} missions complete`}
+          aria-label={t("today.progressLabel", { done: doneCount, total })}
           className="clay-sunk mt-3 h-3 overflow-hidden rounded-full"
         >
           <div
@@ -189,7 +192,7 @@ export function TodayScreen() {
         {allDone && (
           <p className="mt-3 flex items-center gap-2 text-[0.9375rem] font-bold text-brand-accent">
             <CheckIcon width={18} height={18} />
-            Day complete. Streak is safe.
+            {t("today.allDone")}
           </p>
         )}
       </section>
@@ -226,11 +229,11 @@ export function TodayScreen() {
             height={18}
             className={regenerating ? "animate-spin" : ""}
           />
-          {regenerating ? "Rebuilding today…" : "Give me different missions"}
+          {t(regenerating ? "today.regenerating" : "today.regenerate")}
         </button>
 
         <Link href="/coach" className="clay-btn clay-btn-accent w-full text-[0.9375rem]">
-          Talk to your coach
+          {t("today.talkToCoach")}
         </Link>
       </div>
 
@@ -250,6 +253,7 @@ function MissionCard({
   mission: Mission;
   onToggle: () => void;
 }) {
+  const t = useT();
   const Icon = CATEGORY_ICONS[mission.category] ?? CATEGORY_ICONS.discipline;
 
   return (
@@ -286,9 +290,11 @@ function MissionCard({
         </span>
         <span className="mt-2 flex items-center gap-2">
           <span className="clay-sunk rounded-full px-2.5 py-1 text-[0.6875rem] font-bold tracking-wide text-muted-foreground uppercase">
-            {CATEGORY_LABELS[mission.category]}
+            {t(CATEGORY_KEYS[mission.category] ?? "category.discipline")}
           </span>
-          <span className="text-[0.75rem] font-bold text-brand">+{mission.xp} XP</span>
+          <span className="text-[0.75rem] font-bold text-brand">
+            {t("today.xpBadge", { xp: mission.xp })}
+          </span>
         </span>
       </span>
     </button>
@@ -327,6 +333,7 @@ function Shell({ children }: { children: React.ReactNode }) {
 
 /** Reserves the real layout so there's no shift when data lands. */
 function Skeleton() {
+  const t = useT();
   return (
     <Shell>
       <div className="mb-5 h-[4.5rem] w-3/4 animate-pulse rounded-2xl bg-muted" />
@@ -342,16 +349,16 @@ function Skeleton() {
         ))}
       </div>
       <p className="mt-6 text-center text-[0.9375rem] text-muted-foreground">
-        Building today&rsquo;s missions…
+        {t("today.building")}
       </p>
     </Shell>
   );
 }
 
-function greeting(): string {
+function greetingKey(): TranslationKey {
   const hour = new Date().getHours();
-  if (hour < 5) return "Still up";
-  if (hour < 12) return "Morning";
-  if (hour < 18) return "Afternoon";
-  return "Evening";
+  if (hour < 5) return "today.greeting.night";
+  if (hour < 12) return "today.greeting.morning";
+  if (hour < 18) return "today.greeting.afternoon";
+  return "today.greeting.evening";
 }

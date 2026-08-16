@@ -2,6 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { MoonIcon, SunIcon } from "./icons";
+import { useT } from "./i18n-provider";
+import type { TranslationKey } from "@/lib/i18n";
 
 /** What the user chose. "system" follows the device setting. */
 export type ThemePref = "system" | "dark" | "light";
@@ -128,13 +130,14 @@ export function useTheme() {
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
   const { theme, toggle } = useTheme();
-  const goingTo = theme === "dark" ? "light" : "dark";
+  const t = useT();
+  const goingTo = theme === "dark" ? t("theme.light") : t("theme.dark");
 
   return (
     <button
       type="button"
       onClick={toggle}
-      aria-label={`Switch to ${goingTo} theme`}
+      aria-label={t("theme.switchTo", { theme: goingTo })}
       className={`clay clay-press tap grid place-items-center rounded-full text-brand ${className}`}
     >
       {theme === "dark" ? (
@@ -146,20 +149,21 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   );
 }
 
-const PREF_OPTIONS: { value: ThemePref; label: string }[] = [
-  { value: "system", label: "Device" },
-  { value: "light", label: "Light" },
-  { value: "dark", label: "Dark" },
+const PREF_OPTIONS: { value: ThemePref; label: TranslationKey }[] = [
+  { value: "system", label: "theme.device" },
+  { value: "light", label: "theme.light" },
+  { value: "dark", label: "theme.dark" },
 ];
 
 /** Segmented control for Settings — lets the user hand control back to the device. */
 export function ThemePicker() {
   const { pref, setPref } = useTheme();
+  const t = useT();
 
   return (
     <div
       role="radiogroup"
-      aria-label="Appearance"
+      aria-label={t("theme.heading")}
       className="clay-sunk flex gap-1.5 p-1.5"
     >
       {PREF_OPTIONS.map((option) => {
@@ -177,7 +181,7 @@ export function ThemePicker() {
                 : "text-muted-foreground hover:text-foreground"
             }`}
           >
-            {option.label}
+            {t(option.label)}
           </button>
         );
       })}

@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { ObjectId } from "mongodb";
 import { users } from "./db";
 import { COOKIE_NAME, MAX_AGE_SECONDS, readSession, signSession } from "./session";
+import { DEFAULT_LOCALE, LANG_COOKIE, type Locale } from "./i18n";
 import type { SafeUser, UserDoc } from "./types";
 
 export { COOKIE_NAME, readSession, signSession };
@@ -14,6 +15,17 @@ export async function setSessionCookie(userId: string): Promise<void> {
     sameSite: "lax",
     path: "/",
     maxAge: MAX_AGE_SECONDS,
+  });
+}
+
+/** Mirrors the account's language into a cookie the root layout can read. */
+export async function setLanguageCookie(locale: Locale): Promise<void> {
+  const jar = await cookies();
+  jar.set(LANG_COOKIE, locale, {
+    httpOnly: false, // the client updates it too when the user switches language
+    sameSite: "lax",
+    path: "/",
+    maxAge: 60 * 60 * 24 * 365,
   });
 }
 
@@ -50,7 +62,8 @@ export function toSafeUser(user: UserDoc): SafeUser {
     id: user._id.toHexString(),
     email: user.email,
     name: user.name,
-    profile: user.profile,
+    // Accounts created before languages existed have no `language` field.
+    profile: { ...user.profile, language: user.profile.language ?? DEFAULT_LOCALE },
     stats: user.stats,
   };
 }

@@ -15,7 +15,11 @@ export const POST = handler(async () => {
   const col = await missionDays();
   const existing = await col.findOne({ userId: user._id, date: today });
   if (existing?.missions.some((m) => m.done)) {
-    return fail("You've already completed a mission today — finish the day first.", 409);
+    return fail(
+      "You've already completed a mission today — finish the day first.",
+      409,
+      "day_started",
+    );
   }
 
   const day = await regenerateDay(user, today);

@@ -3,20 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChatIcon, TargetIcon, UserIcon } from "./icons";
+import { useT } from "./i18n-provider";
+import type { TranslationKey } from "@/lib/i18n";
 
 /** Three primary destinations — well inside the 5-tab limit. */
-const TABS = [
-  { href: "/today", label: "Today", Icon: TargetIcon },
-  { href: "/coach", label: "Coach", Icon: ChatIcon },
-  { href: "/profile", label: "Profile", Icon: UserIcon },
+const TABS: { href: string; label: TranslationKey; Icon: typeof TargetIcon }[] = [
+  { href: "/today", label: "nav.today", Icon: TargetIcon },
+  { href: "/coach", label: "nav.coach", Icon: ChatIcon },
+  { href: "/profile", label: "nav.profile", Icon: UserIcon },
 ];
 
 export function TabBar() {
   const pathname = usePathname();
+  const t = useT();
 
   return (
     <nav
-      aria-label="Main"
+      aria-label={t("nav.label")}
       className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border/60 bg-background/85 px-3 pt-2 backdrop-blur-xl"
     >
       <ul className="mx-auto flex max-w-md items-stretch gap-2">
@@ -32,7 +35,9 @@ export function TabBar() {
                 }`}
               >
                 <Icon width={22} height={22} />
-                <span className="text-[0.6875rem] font-bold tracking-wide">{label}</span>
+                <span className="text-[0.6875rem] font-bold tracking-wide">
+                  {t(label)}
+                </span>
               </Link>
             </li>
           );

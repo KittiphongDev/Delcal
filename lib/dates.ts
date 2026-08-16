@@ -24,9 +24,14 @@ export function localDate(timezone: string, at: Date = new Date()): string {
   }).format(at);
 }
 
-/** e.g. "Monday, 17 August". */
-export function prettyDate(timezone: string, at: Date = new Date()): string {
-  return new Intl.DateTimeFormat("en-GB", {
+/** e.g. "Monday 17 August", or "วันจันทร์ที่ 17 สิงหาคม" in Thai. */
+export function prettyDate(
+  timezone: string,
+  at: Date = new Date(),
+  locale: string = "en",
+): string {
+  // No year is shown, so the Buddhist-era calendar Thai defaults to is moot.
+  return new Intl.DateTimeFormat(locale === "th" ? "th-TH" : "en-GB", {
     timeZone: safeTz(timezone),
     weekday: "long",
     day: "numeric",

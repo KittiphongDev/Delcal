@@ -3,6 +3,7 @@ import { missionDays } from "./db";
 import { generateJson } from "./gemini";
 import { localDate, shiftDate, weekday } from "./dates";
 import { bmi } from "./types";
+import type { Locale } from "./i18n";
 import type { Mission, MissionCategory, MissionDayDoc, UserDoc } from "./types";
 
 const CATEGORIES: MissionCategory[] = [
@@ -69,9 +70,20 @@ function systemPrompt(user: UserDoc, date: string): string {
     `- "theme" is a 2-5 word name for today's set, e.g. "Deep work and recovery".`,
     `- Write in the second person ("Run 3 km", not "He should run").`,
     `- Never repeat the exact same mission wording as the recent days listed below.`,
+    languageRule(user.profile.language),
   ]
     .filter(Boolean)
     .join("\n");
+}
+
+/** Tells the model which language to write the user-facing strings in. */
+export function languageRule(language: Locale | undefined): string {
+  if (language !== "th") return "";
+  return [
+    `- IMPORTANT: write "title", "detail" and "theme" in natural, everyday Thai.`,
+    `  Use polite but friendly Thai, the way a Thai coach would talk to a friend.`,
+    `  Keep units metric and written in Thai (กม., กก., นาที). Do not write English.`,
+  ].join("\n");
 }
 
 async function recentTitles(userId: ObjectId, date: string): Promise<string[]> {
@@ -84,17 +96,34 @@ async function recentTitles(userId: ObjectId, date: string): Promise<string[]> {
   return recent.flatMap((d) => d.missions.map((m) => m.title));
 }
 
+/** Used only when Gemini is unreachable, so the day is never empty. */
 function fallbackMissions(user: UserDoc): GeneratedDay {
-  const xpNote = "Auto-generated because the AI coach was unreachable.";
+  const thai = user.profile.language === "th";
+  const note = thai
+    ? "ภารกิจสำรอง เพราะตอนนี้ติดต่อโค้ช AI ไม่ได้"
+    : "Auto-generated because the AI coach was unreachable.";
+
+  const missions = thai
+    ? [
+        { title: "ขยับร่างกาย 20 นาที", category: "body" },
+        { title: "อ่านหนังสือ 10 หน้า", category: "mind" },
+        { title: "ทำงานแบบโฟกัส 45 นาที", category: "work" },
+        { title: "วางแผนวันพรุ่งนี้ก่อนนอน", category: "discipline" },
+        { title: "ทักหาคนที่คุณห่วงใย", category: "connection" },
+      ]
+    : [
+        { title: "Move your body for 20 minutes", category: "body" },
+        { title: "Read 10 pages", category: "mind" },
+        { title: "One focused 45-minute work block", category: "work" },
+        { title: "Plan tomorrow before bed", category: "discipline" },
+        { title: "Message someone you care about", category: "connection" },
+      ];
+
   return {
-    theme: "Back to basics",
-    missions: [
-      { title: "Move your body for 20 minutes", detail: xpNote, category: "body" },
-      { title: "Read 10 pages", detail: xpNote, category: "mind" },
-      { title: "One focused 45-minute work block", detail: xpNote, category: "work" },
-      { title: "Plan tomorrow before bed", detail: xpNote, category: "discipline" },
-      { title: "Message someone you care about", detail: xpNote, category: "connection" },
-    ].slice(0, user.profile.missionsPerDay),
+    theme: thai ? "กลับสู่พื้นฐาน" : "Back to basics",
+    missions: missions
+      .slice(0, user.profile.missionsPerDay)
+      .map((m) => ({ ...m, detail: note })),
   };
 }
 
