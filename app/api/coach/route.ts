@@ -76,6 +76,15 @@ async function buildSystemPrompt(user: UserDoc): Promise<string> {
     `mental-health, or money questions, give general encouragement and tell them to`,
     `speak to a qualified professional. Never prescribe extreme calorie restriction or`,
     `extreme training loads.`,
+    user.profile.language === "th"
+      ? [
+          ``,
+          `IMPORTANT: reply only in natural, everyday Thai — the way a Thai coach`,
+          `would text a friend. Warm and direct, not stiff or formal. Use ครับ/ค่ะ`,
+          `sparingly. Their missions above are already written in Thai; quote them`,
+          `exactly as written rather than translating them.`,
+        ].join("\n")
+      : "",
   ]
     .filter(Boolean)
     .join("\n");
@@ -86,8 +95,8 @@ export const POST = handler(async (req: Request) => {
   const body = await readJson<{ message: string }>(req);
   const message = (body.message ?? "").trim();
 
-  if (!message) return fail("Say something first.");
-  if (message.length > 4000) return fail("That message is too long.");
+  if (!message) return fail("Say something first.", 400, "message_empty");
+  if (message.length > 4000) return fail("That message is too long.", 400, "message_long");
 
   const col = await chatMessages();
 
@@ -132,7 +141,11 @@ export const POST = handler(async (req: Request) => {
         console.error("Coach stream failed:", err);
         if (!reply) {
           controller.enqueue(
-            encoder.encode("I couldn't reach my brain just then. Try again in a moment."),
+            encoder.encode(
+              user.profile.language === "th"
+                ? "ตอนนี้ระบบขัดข้องนิดหน่อย ลองส่งใหม่อีกครั้งนะ"
+                : "I couldn't reach my brain just then. Try again in a moment.",
+            ),
           );
         }
       } finally {

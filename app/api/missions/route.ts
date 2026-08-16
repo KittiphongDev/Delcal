@@ -18,7 +18,7 @@ export const GET = handler(async () => {
 
   return ok({
     day: serializeDay(day),
-    pretty: prettyDate(tz),
+    pretty: prettyDate(tz, new Date(), user.profile.language),
     user: toSafeUser(user),
     streak: liveStreak(user.stats, today),
   });

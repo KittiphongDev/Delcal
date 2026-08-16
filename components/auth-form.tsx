@@ -4,12 +4,14 @@ import { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ThemeToggle } from "./theme";
+import { useI18n } from "./i18n-provider";
 
 type Mode = "login" | "register";
 
 export function AuthForm({ mode }: { mode: Mode }) {
   const router = useRouter();
   const params = useSearchParams();
+  const { t, tError, locale } = useI18n();
   const isRegister = mode === "register";
 
   const [name, setName] = useState("");
@@ -32,12 +34,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
           email,
           password,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+          // New accounts start in whatever language this device is showing.
+          language: locale,
         }),
       });
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.error ?? "Something went wrong.");
+        setError(tError(data, "common.error"));
         setBusy(false);
         return;
       }
@@ -46,13 +50,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
       router.replace(isRegister ? "/profile?welcome=1" : next || "/today");
       router.refresh();
     } catch {
-      setError("Can't reach the server. Check your connection.");
+      setError(t("common.offline"));
       setBusy(false);
     }
   }
 
   return (
-    <main className="safe-top safe-bottom mx-auto flex min-h-svh w-full max-w-md flex-col px-5 pb-8">
+    <main className="safe-top safe-bottom mx-auto flex min-h-svh w-full max-w-md flex-col px-4 pb-8 xs:px-5">
       <div className="flex justify-end pt-2">
         <ThemeToggle className="h-11 w-11" />
       </div>
@@ -63,13 +67,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/icon.svg" alt="" width={52} height={52} className="rounded-2xl" />
           </div>
-          <h1 className="text-[2.5rem] leading-[1.1] font-normal">
-            {isRegister ? "Start your\nfirst day." : "Welcome\nback."}
+          <h1 className="text-[2.5rem] leading-[1.1] font-normal whitespace-pre-line">
+            {t(isRegister ? "auth.register.title" : "auth.login.title")}
           </h1>
           <p className="mt-3 text-[1.0625rem] text-muted-foreground">
-            {isRegister
-              ? "Daily missions built around your goals, and a coach who knows them."
-              : "Your missions are waiting."}
+            {t(isRegister ? "auth.register.blurb" : "auth.login.blurb")}
           </p>
         </header>
 
@@ -77,18 +79,18 @@ export function AuthForm({ mode }: { mode: Mode }) {
           {isRegister && (
             <Field
               id="name"
-              label="Your name"
+              label={t("auth.name")}
               value={name}
               onChange={setName}
               autoComplete="name"
-              placeholder="Kittiphong"
+              placeholder={t("auth.namePlaceholder")}
               required
             />
           )}
 
           <Field
             id="email"
-            label="Email"
+            label={t("auth.email")}
             type="email"
             value={email}
             onChange={setEmail}
@@ -100,13 +102,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
           <Field
             id="password"
-            label="Password"
+            label={t("auth.password")}
             type="password"
             value={password}
             onChange={setPassword}
             autoComplete={isRegister ? "new-password" : "current-password"}
-            placeholder={isRegister ? "At least 8 characters" : "Your password"}
-            hint={isRegister ? "At least 8 characters." : undefined}
+            placeholder={t(isRegister ? "auth.passwordNew" : "auth.passwordCurrent")}
+            hint={isRegister ? t("auth.passwordHint") : undefined}
             required
           />
 
@@ -121,22 +123,18 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
           <button type="submit" disabled={busy} className="clay-btn mt-2 w-full">
             {busy
-              ? isRegister
-                ? "Creating account…"
-                : "Signing in…"
-              : isRegister
-                ? "Create account"
-                : "Sign in"}
+              ? t(isRegister ? "auth.creatingAccount" : "auth.signingIn")
+              : t(isRegister ? "auth.createAccount" : "auth.signIn")}
           </button>
         </form>
 
         <p className="mt-7 text-center text-[0.9375rem] text-muted-foreground">
-          {isRegister ? "Already have an account? " : "New here? "}
+          {t(isRegister ? "auth.haveAccount" : "auth.newHere")}
           <Link
             href={isRegister ? "/login" : "/register"}
             className="font-bold text-brand underline underline-offset-4"
           >
-            {isRegister ? "Sign in" : "Create one"}
+            {t(isRegister ? "auth.signIn" : "auth.createOne")}
           </Link>
         </p>
       </div>

@@ -23,7 +23,7 @@ export const POST = handler(async (req: Request) => {
     body.date && isValidDate(body.date) ? body.date : localDate(user.profile.timezone);
 
   const result = await toggleMission(user, date, body.missionId, body.done);
-  if (!result) return fail("That mission no longer exists.", 404);
+  if (!result) return fail("That mission no longer exists.", 404, "mission_missing");
 
   return ok({
     day: serializeDay(result.day),

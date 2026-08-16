@@ -65,7 +65,8 @@
   --c-secondary: #f59e0b;
   --c-on-secondary: #0f172a;
   --c-accent: #059669;
-  --c-on-accent: #00231a;
+  /* Near-black: #00231a lands at 4.44:1 on this green, just under AA. */
+  --c-on-accent: #001510;
   --c-accent-deep: #047857;
 
   --c-primary-text: #92400e;
@@ -137,6 +138,33 @@
 .theme-switching *::before,
 .theme-switching *::after {
   transition: none !important;
+}
+
+/* Thai swaps in Thai-capable faces. Scoped to the lang attribute so English
+   users never download them. Specificity beats the :root that @theme emits. */
+html[lang="th"] {
+  --font-display: var(--font-mitr), var(--font-noto-thai), system-ui, sans-serif;
+  --font-sans: var(--font-noto-thai), system-ui, sans-serif;
+}
+
+html[lang="th"] body {
+  /* Thai stacks vowels above and tone marks below the baseline, so tight
+     leading collides. Give every line more room. */
+  line-height: 1.75;
+}
+
+html[lang="th"] h1,
+html[lang="th"] h2,
+html[lang="th"] h3,
+html[lang="th"] .font-display {
+  line-height: 1.45;
+  /* Mitr is already wide; the Latin tracking would over-tighten it. */
+  letter-spacing: 0;
+}
+
+html[lang="th"] .clay-btn {
+  /* Taller lines need a slightly taller button to stay centred. */
+  min-height: 56px;
 }
 
 @layer base {

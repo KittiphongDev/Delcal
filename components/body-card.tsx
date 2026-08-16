@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { PencilIcon, RulerIcon, ScaleIcon } from "./icons";
+import { useI18n } from "./i18n-provider";
 import { bmi, bmiBand, type SafeUser } from "@/lib/types";
 
 /** Height / weight / BMI, editable in place. Shown on the Today screen. */
@@ -12,6 +13,7 @@ export function BodyCard({
   user: SafeUser;
   onSaved: (user: SafeUser) => void;
 }) {
+  const { t, tError } = useI18n();
   const [editing, setEditing] = useState(false);
   const [height, setHeight] = useState(user.profile.heightCm?.toString() ?? "");
   const [weight, setWeight] = useState(user.profile.weightKg?.toString() ?? "");
@@ -36,11 +38,11 @@ export function BodyCard({
         }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error ?? "Couldn't save.");
+      if (!res.ok) throw new Error(tError(data, "body.saveFailed"));
       onSaved(data.user);
       setEditing(false);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't save.");
+      setError(err instanceof Error ? err.message : t("body.saveFailed"));
     } finally {
       setBusy(false);
     }
@@ -56,13 +58,13 @@ export function BodyCard({
   if (editing) {
     return (
       <form onSubmit={save} className="clay p-4">
-        <h2 className="mb-3 text-[1.0625rem] font-normal">Your measurements</h2>
+        <h2 className="mb-3 text-[1.0625rem] font-normal">{t("body.editHeading")}</h2>
 
         <div className="flex gap-3">
           <NumberField
             id="height"
-            label="Height"
-            unit="cm"
+            label={t("body.height")}
+            unit={t("body.cm")}
             value={height}
             onChange={setHeight}
             min={50}
@@ -70,8 +72,8 @@ export function BodyCard({
           />
           <NumberField
             id="weight"
-            label="Weight"
-            unit="kg"
+            label={t("body.weight")}
+            unit={t("body.kg")}
             value={weight}
             onChange={setWeight}
             min={20}
@@ -91,14 +93,14 @@ export function BodyCard({
             onClick={cancel}
             className="clay-btn clay-btn-ghost flex-1 text-[0.9375rem]"
           >
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
             disabled={busy}
             className="clay-btn clay-btn-accent flex-1 text-[0.9375rem]"
           >
-            {busy ? "Saving…" : "Save"}
+            {busy ? t("common.saving") : t("common.save")}
           </button>
         </div>
       </form>
@@ -108,11 +110,11 @@ export function BodyCard({
   return (
     <section className="clay p-4">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-[1.0625rem] font-normal">Your body</h2>
+        <h2 className="text-[1.0625rem] font-normal">{t("body.heading")}</h2>
         <button
           type="button"
           onClick={() => setEditing(true)}
-          aria-label="Edit height and weight"
+          aria-label={t("body.edit")}
           className="clay-sunk clay-press tap grid place-items-center rounded-full text-brand"
         >
           <PencilIcon width={18} height={18} />
@@ -122,28 +124,26 @@ export function BodyCard({
       <div className="mt-3 flex items-stretch gap-2 xs:gap-2.5">
         <Stat
           icon={<RulerIcon width={18} height={18} />}
-          label="Height"
+          label={t("body.height")}
           value={user.profile.heightCm ? `${user.profile.heightCm}` : "—"}
-          unit={user.profile.heightCm ? "cm" : undefined}
+          unit={user.profile.heightCm ? t("body.cm") : undefined}
         />
         <Stat
           icon={<ScaleIcon width={18} height={18} />}
-          label="Weight"
+          label={t("body.weight")}
           value={user.profile.weightKg ? `${user.profile.weightKg}` : "—"}
-          unit={user.profile.weightKg ? "kg" : undefined}
+          unit={user.profile.weightKg ? t("body.kg") : undefined}
         />
         <Stat
-          label="BMI"
+          label={t("body.bmi")}
           value={value ? value.toFixed(1) : "—"}
-          caption={band?.label}
+          caption={band ? t(band.key) : undefined}
           captionTone={band?.tone}
         />
       </div>
 
       {!value && (
-        <p className="mt-3 text-[0.8125rem] text-muted-foreground">
-          Add your height and weight — your coach uses them to scale physical missions.
-        </p>
+        <p className="mt-3 text-[0.8125rem] text-muted-foreground">{t("body.hint")}</p>
       )}
     </section>
   );

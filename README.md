@@ -12,8 +12,31 @@ verified from 320px up.
   every one to keep your streak alive.
 - **Coach** — a streaming chat that already knows your goals, your measurements
   and which of today's missions you've finished.
-- **Profile** — goals, focus, difficulty, missions per day, height/weight, and
-  the light/dark setting.
+- **Profile** — goals, focus, difficulty, missions per day, height/weight,
+  language, and the light/dark setting.
+
+## Languages
+
+English and Thai (ไทย). The choice is stored **on the account**, not in the
+browser, so signing in on a new phone brings your language with you.
+
+Switching language changes everything, not just the chrome:
+
+- every UI string, via `lib/i18n.ts`
+- the missions Gemini writes, and the coach's replies
+- the date format (`วันจันทร์ที่ 17 สิงหาคม` rather than `Monday 17 August`)
+- the typeface — Thai uses Mitr and Noto Sans Thai, with extra line-height,
+  since Thai stacks vowels above and tone marks below the baseline
+
+API routes return a stable `code` alongside the English `error` text, so error
+messages get translated on the client rather than being pinned to one language.
+
+A `delcal_lang` cookie mirrors the account setting purely so the server can
+render the correct language on the first paint. The account is the source of
+truth: on sign-in the cookie is overwritten from the profile.
+
+To add a third language, add its entry to `LOCALES` and a dictionary in
+`lib/i18n.ts` — TypeScript will then fail the build until every key is filled in.
 
 ## Stack
 

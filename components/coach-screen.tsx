@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SendIcon } from "./icons";
 import { ThemeToggle } from "./theme";
+import { useI18n } from "./i18n-provider";
+import type { TranslationKey } from "@/lib/i18n";
 
 interface Message {
   id: string;
@@ -10,13 +12,14 @@ interface Message {
   content: string;
 }
 
-const STARTERS = [
-  "I don't feel like doing today's missions.",
-  "Help me plan my evening.",
-  "How am I doing this week?",
+const STARTERS: TranslationKey[] = [
+  "coach.starter1",
+  "coach.starter2",
+  "coach.starter3",
 ];
 
 export function CoachScreen() {
+  const { t, tError } = useI18n();
   const [messages, setMessages] = useState<Message[] | null>(null);
   const [draft, setDraft] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -70,7 +73,7 @@ export function CoachScreen() {
 
         if (!res.ok || !res.body) {
           const json = await res.json().catch(() => ({}));
-          throw new Error(json.error ?? "Your coach isn't answering right now.");
+          throw new Error(tError(json, "coach.failed"));
         }
 
         const reader = res.body.getReader();
@@ -87,13 +90,13 @@ export function CoachScreen() {
           );
         }
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Something went wrong.");
+        setError(err instanceof Error ? err.message : t("common.error"));
         setMessages((prev) => (prev ?? []).filter((m) => m.id !== replyId));
       } finally {
         setStreaming(false);
       }
     },
-    [streaming],
+    [streaming, t, tError],
   );
 
   function onKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -111,9 +114,11 @@ export function CoachScreen() {
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
           <p className="text-[0.875rem] font-bold tracking-wide text-muted-foreground uppercase">
-            Delcal
+            {t("app.name")}
           </p>
-          <h1 className="mt-1 text-[2rem] leading-tight font-normal">Coach</h1>
+          <h1 className="mt-1 text-[2rem] leading-tight font-normal">
+            {t("coach.title")}
+          </h1>
         </div>
         <ThemeToggle className="mt-1 h-11 w-11 shrink-0" />
       </header>
@@ -131,21 +136,19 @@ export function CoachScreen() {
           </div>
         ) : empty ? (
           <div className="clay rise p-5">
-            <h2 className="text-[1.25rem] font-normal">
-              I know your goals and today&rsquo;s missions.
-            </h2>
+            <h2 className="text-[1.25rem] font-normal">{t("coach.emptyTitle")}</h2>
             <p className="mt-2 text-[0.9375rem] text-muted-foreground">
-              Ask me anything, or start with one of these.
+              {t("coach.emptyBlurb")}
             </p>
             <div className="mt-4 flex flex-col gap-2.5">
-              {STARTERS.map((starter) => (
+              {STARTERS.map((key) => (
                 <button
-                  key={starter}
+                  key={key}
                   type="button"
-                  onClick={() => send(starter)}
+                  onClick={() => send(t(key))}
                   className="clay-sunk clay-press tap rounded-[18px] px-4 py-3 text-left text-[0.9375rem] font-semibold"
                 >
-                  {starter}
+                  {t(key)}
                 </button>
               ))}
             </div>
@@ -185,7 +188,7 @@ export function CoachScreen() {
           className="flex items-end gap-2.5"
         >
           <label htmlFor="coach-input" className="sr-only">
-            Message your coach
+            {t("coach.inputLabel")}
           </label>
           <textarea
             id="coach-input"
@@ -194,13 +197,13 @@ export function CoachScreen() {
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={onKeyDown}
-            placeholder="Tell your coach what's going on…"
+            placeholder={t("coach.inputPlaceholder")}
             className="clay-input max-h-32 flex-1 resize-none py-3.5"
           />
           <button
             type="submit"
             disabled={streaming || !draft.trim()}
-            aria-label="Send message"
+            aria-label={t("coach.send")}
             className="clay-btn h-[52px] w-[52px] shrink-0 px-0"
           >
             <SendIcon width={22} height={22} />
@@ -212,11 +215,12 @@ export function CoachScreen() {
 }
 
 function Bubble({ role, content }: { role: "user" | "coach"; content: string }) {
+  const { t } = useI18n();
   const isUser = role === "user";
 
   if (!isUser && !content) {
     return (
-      <span className="clay flex items-center gap-1.5 px-4 py-4" aria-label="Coach is typing">
+      <span className="clay flex items-center gap-1.5 px-4 py-4" aria-label={t("coach.typing")}>
         {[0, 1, 2].map((i) => (
           <span
             key={i}
