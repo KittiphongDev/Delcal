@@ -39,6 +39,9 @@
   --c-primary-text: #f59e0b;
   --c-accent-text: #34d399;
 
+  --c-tier-elite: #c4b5fd;
+  --c-tier-legend: #fcd34d;
+
   /* BMI band tones — verified ≥4.5:1 against --c-muted in this theme. */
   --c-band-under: #7dd3fc;
   --c-band-ok: #34d399;
@@ -71,6 +74,9 @@
 
   --c-primary-text: #92400e;
   --c-accent-text: #047857;
+
+  --c-tier-elite: #6d28d9;
+  --c-tier-legend: #a16207;
 
   --c-band-under: #0369a1;
   --c-band-ok: #047857;
@@ -343,6 +349,47 @@ html[lang="th"] .clay-btn {
   }
   .text-brand-accent {
     color: var(--c-accent-text);
+  }
+
+  /* Level tiers. Each reuses a token already verified for contrast. */
+  .tier-beginner {
+    color: var(--c-muted-foreground);
+  }
+  .tier-steady {
+    color: var(--c-band-under);
+  }
+  .tier-committed {
+    color: var(--c-accent-text);
+  }
+  .tier-relentless {
+    color: var(--c-primary-text);
+  }
+  .tier-elite {
+    color: var(--c-tier-elite);
+  }
+  .tier-legend {
+    color: var(--c-tier-legend);
+  }
+
+  /* Podium medals for the top three. Fixed colours in both themes — a medal
+     is a medal. Each gradient's darkest stop still clears 4.5:1 against the
+     ink; #c2410c bronze only reached 3.67:1, hence the lighter end stop. */
+  .medal-1,
+  .medal-2,
+  .medal-3 {
+    font-weight: 700;
+  }
+  .medal-1 {
+    background: linear-gradient(160deg, #fbbf24, #d97706);
+    color: #1a1305;
+  }
+  .medal-2 {
+    background: linear-gradient(160deg, #e2e8f0, #94a3b8);
+    color: #0f172a;
+  }
+  .medal-3 {
+    background: linear-gradient(160deg, #fdba74, #ea580c);
+    color: #1a0d05;
   }
 
   /* BMI band colours follow the theme, so the label stays legible on cream. */

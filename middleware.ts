@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_NAME, readSession } from "@/lib/session";
 
-const PROTECTED = ["/today", "/coach", "/profile"];
+const PROTECTED = ["/today", "/coach", "/ranking", "/profile"];
 const AUTH_PAGES = ["/login", "/register"];
 
 export async function middleware(req: NextRequest) {
@@ -27,5 +27,12 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/today/:path*", "/coach/:path*", "/profile/:path*", "/login", "/register"],
+  matcher: [
+    "/today/:path*",
+    "/coach/:path*",
+    "/ranking/:path*",
+    "/profile/:path*",
+    "/login",
+    "/register",
+  ],
 };

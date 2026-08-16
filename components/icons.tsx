@@ -118,6 +118,14 @@ export const SparkIcon = (p: IconProps) => (
   </Base>
 );
 
+export const TrophyIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M7 4h10v5a5 5 0 0 1-10 0V4Z" />
+    <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
+    <path d="M12 14v3M9 20h6M10 17h4l.5 3h-5l.5-3Z" />
+  </Base>
+);
+
 export const SunIcon = (p: IconProps) => (
   <Base {...p}>
     <circle cx="12" cy="12" r="4.2" />

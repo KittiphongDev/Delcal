@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ThemePicker } from "./theme";
 import { BodyCard } from "./body-card";
+import { LevelCard } from "./level-card";
 import { LogoutIcon } from "./icons";
 import { useI18n } from "./i18n-provider";
 import { LOCALES, LOCALE_NAMES, type Locale, type TranslationKey } from "@/lib/i18n";
@@ -139,6 +140,10 @@ export function ProfileScreen() {
           value={String(user.stats.totalMissionsDone)}
         />
         <Stat label={t("profile.xp")} value={String(user.stats.xp)} />
+      </div>
+
+      <div className="mb-4">
+        <LevelCard xp={user.stats.xp} />
       </div>
 
       <div className="mb-4">

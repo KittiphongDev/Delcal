@@ -12,8 +12,23 @@ verified from 320px up.
   every one to keep your streak alive.
 - **Coach** — a streaming chat that already knows your goals, your measurements
   and which of today's missions you've finished.
+- **Ranking** — XP levels, tier names, and a leaderboard of everyone using the
+  app. Your own row is always shown, even when you're outside the top 25.
 - **Profile** — goals, focus, difficulty, missions per day, height/weight,
   language, and the light/dark setting.
+
+## Levels
+
+XP to *reach* level L is `50 · L · (L−1)` — level 2 at 100 XP, level 5 at
+1,000, level 10 at 4,500, level 20 at 19,000. At roughly 80 XP a day that's
+about a fortnight to level 5 and two months to level 10. `lib/levels.ts` holds
+the curve and its exact inverse.
+
+Levels group into tiers so the number means something: Beginner (1-4), Steady
+(5-9), Committed (10-19), Relentless (20-34), Elite (35-49), Legend (50+).
+
+The leaderboard exposes display names only — never email addresses. Rank comes
+from counting users with strictly more XP, backed by an index on `stats.xp`.
 
 ## Languages
 

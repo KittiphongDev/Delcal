@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChatIcon, TargetIcon, UserIcon } from "./icons";
+import { ChatIcon, TargetIcon, TrophyIcon, UserIcon } from "./icons";
 import { useT } from "./i18n-provider";
 import type { TranslationKey } from "@/lib/i18n";
 
-/** Three primary destinations — well inside the 5-tab limit. */
+/** Four primary destinations — still inside the 5-tab limit. */
 const TABS: { href: string; label: TranslationKey; Icon: typeof TargetIcon }[] = [
   { href: "/today", label: "nav.today", Icon: TargetIcon },
   { href: "/coach", label: "nav.coach", Icon: ChatIcon },
+  { href: "/ranking", label: "nav.ranking", Icon: TrophyIcon },
   { href: "/profile", label: "nav.profile", Icon: UserIcon },
 ];
 
