@@ -110,7 +110,7 @@ export function CoachScreen() {
   const empty = messages !== null && messages.length === 0;
 
   return (
-    <main className="safe-top flex min-h-svh flex-col px-4 xs:px-5">
+    <main className="safe-top flex min-h-dvh flex-col px-4 xs:px-5">
       <header className="mb-4 flex items-start justify-between gap-3">
         <div>
           <p className="text-[0.875rem] font-bold tracking-wide text-muted-foreground uppercase">

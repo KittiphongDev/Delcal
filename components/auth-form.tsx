@@ -56,7 +56,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   }
 
   return (
-    <main className="safe-top safe-bottom mx-auto flex min-h-svh w-full max-w-md flex-col px-4 pb-8 xs:px-5">
+    <main className="safe-top safe-bottom mx-auto flex min-h-dvh w-full max-w-md flex-col px-4 pb-8 xs:px-5">
       <div className="flex justify-end pt-2">
         <ThemeToggle className="h-11 w-11" />
       </div>
