@@ -17,12 +17,22 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+
+  // Only meaningful once they've started typing the confirmation.
+  const mismatch = isRegister && confirm.length > 0 && password !== confirm;
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+
+    if (isRegister && password !== confirm) {
+      setError(t("auth.passwordMismatch"));
+      return;
+    }
+
     setBusy(true);
 
     try {
@@ -33,6 +43,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
           name,
           email,
           password,
+          confirmPassword: confirm,
           timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
           // New accounts start in whatever language this device is showing.
           language: locale,
@@ -112,6 +123,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
             required
           />
 
+          {isRegister && (
+            <Field
+              id="confirm"
+              label={t("auth.confirmPassword")}
+              type="password"
+              value={confirm}
+              onChange={setConfirm}
+              autoComplete="new-password"
+              placeholder={t("auth.confirmPasswordPlaceholder")}
+              error={mismatch ? t("auth.passwordMismatch") : undefined}
+              required
+            />
+          )}
+
           {error && (
             <p
               role="alert"
@@ -121,7 +146,11 @@ export function AuthForm({ mode }: { mode: Mode }) {
             </p>
           )}
 
-          <button type="submit" disabled={busy} className="clay-btn mt-2 w-full">
+          <button
+            type="submit"
+            disabled={busy || mismatch}
+            className="clay-btn mt-2 w-full"
+          >
             {busy
               ? t(isRegister ? "auth.creatingAccount" : "auth.signingIn")
               : t(isRegister ? "auth.createAccount" : "auth.signIn")}
@@ -148,6 +177,7 @@ function Field({
   value,
   onChange,
   hint,
+  error,
   ...rest
 }: {
   id: string;
@@ -155,7 +185,11 @@ function Field({
   value: string;
   onChange: (v: string) => void;
   hint?: string;
+  /** Inline validation message, shown next to the field rather than at the top. */
+  error?: string;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "onChange" | "value" | "id">) {
+  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+
   return (
     <div>
       {/* Visible label — never placeholder-only. */}
@@ -167,13 +201,24 @@ function Field({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         className="clay-input"
-        aria-describedby={hint ? `${id}-hint` : undefined}
+        aria-describedby={describedBy}
+        aria-invalid={error ? true : undefined}
         {...rest}
       />
-      {hint && (
-        <p id={`${id}-hint`} className="mt-1.5 text-[0.8125rem] text-muted-foreground">
-          {hint}
+      {error ? (
+        <p
+          id={`${id}-error`}
+          role="alert"
+          className="mt-1.5 text-[0.8125rem] font-semibold text-destructive"
+        >
+          {error}
         </p>
+      ) : (
+        hint && (
+          <p id={`${id}-hint`} className="mt-1.5 text-[0.8125rem] text-muted-foreground">
+            {hint}
+          </p>
+        )
       )}
     </div>
   );

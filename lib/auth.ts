@@ -3,6 +3,7 @@ import { ObjectId } from "mongodb";
 import { users } from "./db";
 import { COOKIE_NAME, MAX_AGE_SECONDS, readSession, signSession } from "./session";
 import { DEFAULT_LOCALE, LANG_COOKIE, type Locale } from "./i18n";
+import { usesServerKey } from "./api-key";
 import type { SafeUser, UserDoc } from "./types";
 
 export { COOKIE_NAME, readSession, signSession };
@@ -65,5 +66,9 @@ export function toSafeUser(user: UserDoc): SafeUser {
     // Accounts created before languages existed have no `language` field.
     profile: { ...user.profile, language: user.profile.language ?? DEFAULT_LOCALE },
     stats: user.stats,
+    // Status only — the encrypted key itself never leaves the server.
+    hasOwnKey: Boolean(user.geminiKeyEnc),
+    keyHint: user.geminiKeyHint ?? null,
+    usesServerKey: usesServerKey(user),
   };
 }

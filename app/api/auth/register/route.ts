@@ -14,6 +14,7 @@ interface Body {
   name: string;
   email: string;
   password: string;
+  confirmPassword: string;
   timezone: string;
   language: string;
 }
@@ -38,6 +39,11 @@ export const POST = handler(async (req: Request) => {
   }
   if (password.length < 8) {
     return fail("Password must be at least 8 characters.", 400, "password_short");
+  }
+  // The client checks this too; re-check here so the API can't be used to
+  // create an account with a password the user never confirmed.
+  if (body.confirmPassword !== undefined && body.confirmPassword !== password) {
+    return fail("Those passwords don't match.", 400, "password_mismatch");
   }
 
   const col = await users();

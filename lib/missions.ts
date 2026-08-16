@@ -1,6 +1,7 @@
 import { ObjectId } from "mongodb";
 import { missionDays } from "./db";
-import { generateJson } from "./gemini";
+import { generateJson, InvalidApiKeyError } from "./gemini";
+import { MissingApiKeyError, resolveApiKey } from "./api-key";
 import { localDate, shiftDate, weekday } from "./dates";
 import { bmi } from "./types";
 import type { Locale } from "./i18n";
@@ -167,6 +168,7 @@ export async function buildMissions(
   try {
     const avoid = await recentTitles(user._id, date);
     generated = await generateJson<GeneratedDay>({
+      apiKey: resolveApiKey(user),
       system: systemPrompt(user, date),
       turns: [
         {
@@ -180,6 +182,9 @@ export async function buildMissions(
     });
     if (!generated?.missions?.length) throw new Error("empty mission set");
   } catch (err) {
+    // A missing or rejected key is the user's to fix — say so rather than
+    // quietly handing them generic missions.
+    if (err instanceof MissingApiKeyError || err instanceof InvalidApiKeyError) throw err;
     console.error("Mission generation failed:", err);
     generated = fallbackMissions(user);
   }

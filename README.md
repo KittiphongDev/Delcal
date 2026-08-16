@@ -81,9 +81,27 @@ npm run dev
 |---|---|
 | `MONGODB_URI` | Atlas connection string |
 | `MONGODB_DB` | Database name (defaults to `delcal`) |
-| `GEMINI_API_KEY` | Google AI Studio key |
+| `GEMINI_API_KEY` | Google AI Studio key, used only by the owner accounts below |
 | `GEMINI_MODEL` | Defaults to `gemini-2.5-flash` |
-| `AUTH_SECRET` | Random string, 32+ characters, used to sign sessions |
+| `OWNER_EMAILS` | Comma-separated accounts allowed to spend `GEMINI_API_KEY` |
+| `AUTH_SECRET` | Random string, 32+ characters; signs sessions **and** encrypts stored API keys |
+
+## API keys
+
+Missions and the coach are paid Gemini calls, and registration is open, so
+every account brings its own key:
+
+- Accounts listed in `OWNER_EMAILS` use the server's `GEMINI_API_KEY`.
+- Everyone else adds their own in Profile. Until they do, mission generation
+  and the coach return `no_api_key` rather than falling back to the server key.
+
+Stored keys are encrypted with AES-256-GCM (`lib/secrets.ts`) under a key
+derived from `AUTH_SECRET`. Only a masked hint (`AQ.A…RjlQ`) is ever sent to the
+browser — the key itself is write-only from the UI's point of view. A key is
+verified against Google before being saved.
+
+Changing `AUTH_SECRET` makes existing stored keys undecryptable; users simply
+re-enter them. Sessions are invalidated at the same time.
 
 Generate an `AUTH_SECRET` with:
 
@@ -94,8 +112,9 @@ node -e "console.log(require('crypto').randomBytes(48).toString('base64'))"
 ## Deploying to Vercel
 
 1. Push this repo to GitHub, then import it at [vercel.com/new](https://vercel.com/new).
-2. Add all five environment variables under **Settings → Environment Variables**
-   for the Production, Preview and Development environments.
+2. Add every environment variable under **Settings → Environment Variables**
+   for the Production, Preview and Development environments. `OWNER_EMAILS`
+   matters here — without it, even your own account will be asked for a key.
 3. In MongoDB Atlas, go to **Network Access** and allow `0.0.0.0/0`. Vercel's
    functions do not have fixed outbound IPs, so without this the app cannot
    reach the database.

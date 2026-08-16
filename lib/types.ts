@@ -43,6 +43,10 @@ export interface UserDoc {
   profile: UserProfile;
   stats: UserStats;
   createdAt: Date;
+  /** The user's own Gemini key, AES-GCM encrypted. Never sent to the client. */
+  geminiKeyEnc?: string | null;
+  /** Masked form of the above, safe to display ("AQ.A…RkI8"). */
+  geminiKeyHint?: string | null;
 }
 
 export interface Mission {
@@ -73,13 +77,19 @@ export interface ChatMessageDoc {
   createdAt: Date;
 }
 
-/** Shape sent to the browser — no password hash, ids as strings. */
+/** Shape sent to the browser — no password hash, no secrets, ids as strings. */
 export interface SafeUser {
   id: string;
   email: string;
   name: string;
   profile: UserProfile;
   stats: UserStats;
+  /** Whether this account has its own Gemini key stored. */
+  hasOwnKey: boolean;
+  /** Masked hint for the stored key, or null. Never the key itself. */
+  keyHint: string | null;
+  /** True when the account falls back to the server's key and needs none. */
+  usesServerKey: boolean;
 }
 
 /** BMI to 1 decimal place, or null if either measurement is missing. */
