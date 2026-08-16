@@ -2,7 +2,8 @@ import bcrypt from "bcryptjs";
 import { ObjectId } from "mongodb";
 import { ensureIndexes, users } from "@/lib/db";
 import { setLanguageCookie, setSessionCookie, toSafeUser } from "@/lib/auth";
-import { fail, handler, ok, readJson } from "@/lib/api";
+import { fail, handler, ok, readJson, tooMany } from "@/lib/api";
+import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { DEFAULT_TZ } from "@/lib/dates";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
 import type { UserDoc } from "@/lib/types";
@@ -18,6 +19,10 @@ interface Body {
 }
 
 export const POST = handler(async (req: Request) => {
+  // Registration is open, and every new account can spend Gemini credit.
+  const limit = await rateLimit("register", clientIp(req), 5, 60 * 60 * 1000);
+  if (!limit.ok) return tooMany(limit.retryAfter);
+
   await ensureIndexes();
   const body = await readJson<Body>(req);
 
@@ -50,6 +55,7 @@ export const POST = handler(async (req: Request) => {
     profile: {
       goals: [],
       focus: "",
+      missionNotes: "",
       difficulty: "medium",
       timezone: body.timezone || DEFAULT_TZ,
       missionsPerDay: 4,

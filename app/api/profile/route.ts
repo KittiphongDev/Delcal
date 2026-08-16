@@ -41,6 +41,10 @@ export const PATCH = handler(async (req: Request) => {
     set["profile.focus"] = body.focus.trim().slice(0, 300);
   }
 
+  if (typeof body.missionNotes === "string") {
+    set["profile.missionNotes"] = body.missionNotes.trim().slice(0, 600);
+  }
+
   if (typeof body.difficulty === "string" && DIFFICULTIES.includes(body.difficulty)) {
     set["profile.difficulty"] = body.difficulty;
   }

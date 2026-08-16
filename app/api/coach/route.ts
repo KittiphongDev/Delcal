@@ -1,7 +1,8 @@
 import { ObjectId } from "mongodb";
 import { chatMessages } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { fail, handler, ok, readJson } from "@/lib/api";
+import { fail, handler, ok, readJson, tooMany } from "@/lib/api";
+import { rateLimit } from "@/lib/rate-limit";
 import { streamText, type GeminiTurn } from "@/lib/gemini";
 import { getOrCreateDay } from "@/lib/missions";
 import { localDate, prettyDate } from "@/lib/dates";
@@ -61,6 +62,9 @@ async function buildSystemPrompt(user: UserDoc): Promise<string> {
     `Today is ${prettyDate(tz)}.`,
     `Goals: ${user.profile.goals.length ? user.profile.goals.join("; ") : "not set yet"}`,
     user.profile.focus ? `Current focus: ${user.profile.focus}` : "",
+    user.profile.missionNotes
+      ? `How they like their missions: ${user.profile.missionNotes}`
+      : "",
     bodyLine ? `Body stats: ${bodyLine}` : "",
     `Streak: ${liveStreak(user.stats, today)} days. Total XP: ${user.stats.xp}.`,
     ``,
@@ -97,6 +101,10 @@ export const POST = handler(async (req: Request) => {
 
   if (!message) return fail("Say something first.", 400, "message_empty");
   if (message.length > 4000) return fail("That message is too long.", 400, "message_long");
+
+  // Each reply is a paid Gemini call.
+  const limit = await rateLimit("coach", user._id.toHexString(), 40, 60 * 60 * 1000);
+  if (!limit.ok) return tooMany(limit.retryAfter);
 
   const col = await chatMessages();
 
