@@ -146,24 +146,6 @@
   transition: none !important;
 }
 
-/* Bottom safe-area inset.
-   In a normal Safari tab the browser's own bottom toolbar already occupies the
-   home-indicator strip, but iOS still reports env(safe-area-inset-bottom) as
-   ~34px under viewport-fit=cover. Honouring it there double-counts the space
-   and lifts the tab bar off the bottom of the screen — very visible on pages
-   too short to scroll, because the toolbar never collapses to reclaim it.
-   So the inset only applies once installed to the home screen, where the
-   toolbar genuinely isn't there. */
-:root {
-  --safe-b: 0px;
-}
-
-@media (display-mode: standalone), (display-mode: fullscreen) {
-  :root {
-    --safe-b: env(safe-area-inset-bottom, 0px);
-  }
-}
-
 /* Thai swaps in Thai-capable faces. Scoped to the lang attribute so English
    users never download them. Specificity beats the :root that @theme emits. */
 html[lang="th"] {
@@ -430,7 +412,7 @@ html[lang="th"] .clay-btn {
   }
 
   .safe-bottom {
-    padding-bottom: max(0.75rem, var(--safe-b));
+    padding-bottom: 0.75rem;
   }
 }
 
