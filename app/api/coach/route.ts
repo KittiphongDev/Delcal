@@ -3,6 +3,7 @@ import { chatMessages } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { fail, handler, ok, readJson, tooMany } from "@/lib/api";
 import { rateLimit } from "@/lib/rate-limit";
+import { resolveApiKey } from "@/lib/api-key";
 import { streamText, type GeminiTurn } from "@/lib/gemini";
 import { getOrCreateDay } from "@/lib/missions";
 import { localDate, prettyDate } from "@/lib/dates";
@@ -102,9 +103,16 @@ export const POST = handler(async (req: Request) => {
   if (!message) return fail("Say something first.", 400, "message_empty");
   if (message.length > 4000) return fail("That message is too long.", 400, "message_long");
 
-  // Each reply is a paid Gemini call.
+  // Each reply is a paid Gemini call, billed to whoever owns the key.
   const limit = await rateLimit("coach", user._id.toHexString(), 40, 60 * 60 * 1000);
   if (!limit.ok) return tooMany(limit.retryAfter);
+
+  let apiKey: string;
+  try {
+    apiKey = resolveApiKey(user);
+  } catch {
+    return fail("Add your Gemini API key in Profile first.", 400, "no_api_key");
+  }
 
   const col = await chatMessages();
 
@@ -136,6 +144,7 @@ export const POST = handler(async (req: Request) => {
     async start(controller) {
       try {
         for await (const chunk of streamText({
+          apiKey,
           system,
           turns,
           temperature: 0.85,

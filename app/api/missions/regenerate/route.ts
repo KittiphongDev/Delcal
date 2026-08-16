@@ -1,6 +1,8 @@
 import { requireUser } from "@/lib/auth";
 import { fail, handler, ok, tooMany } from "@/lib/api";
 import { rateLimit } from "@/lib/rate-limit";
+import { MissingApiKeyError } from "@/lib/api-key";
+import { InvalidApiKeyError } from "@/lib/gemini";
 import { regenerateDay, serializeDay } from "@/lib/missions";
 import { localDate } from "@/lib/dates";
 import { missionDays } from "@/lib/db";
@@ -33,6 +35,16 @@ export const POST = handler(async () => {
     );
   }
 
-  const day = await regenerateDay(user, today);
-  return ok({ day: serializeDay(day) });
+  try {
+    const day = await regenerateDay(user, today);
+    return ok({ day: serializeDay(day) });
+  } catch (err) {
+    if (err instanceof MissingApiKeyError) {
+      return fail("Add your Gemini API key in Profile first.", 400, "no_api_key");
+    }
+    if (err instanceof InvalidApiKeyError) {
+      return fail("That Gemini API key was rejected.", 400, "bad_api_key");
+    }
+    throw err;
+  }
 });

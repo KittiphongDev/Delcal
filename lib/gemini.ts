@@ -1,11 +1,5 @@
 const API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
 
-function apiKey(): string {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error("GEMINI_API_KEY is not set.");
-  return key;
-}
-
 function model(): string {
   return process.env.GEMINI_MODEL || "gemini-2.5-flash";
 }
@@ -16,6 +10,8 @@ export interface GeminiTurn {
 }
 
 interface GenerateOptions {
+  /** Billed against this key — the caller's own, or the server's for owners. */
+  apiKey: string;
   system: string;
   turns: GeminiTurn[];
   /** JSON Schema (Gemini subset). When set, the reply is parsed as JSON. */
@@ -51,7 +47,7 @@ async function call(path: string, opts: GenerateOptions, signal?: AbortSignal) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-goog-api-key": apiKey(),
+      "x-goog-api-key": opts.apiKey,
     },
     body: JSON.stringify(body(opts)),
     signal,
@@ -59,9 +55,39 @@ async function call(path: string, opts: GenerateOptions, signal?: AbortSignal) {
 
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
+    // 400/403 from Gemini almost always means the key itself is bad.
+    if (res.status === 400 || res.status === 403) {
+      throw new InvalidApiKeyError(detail.slice(0, 300));
+    }
     throw new Error(`Gemini ${res.status}: ${detail.slice(0, 400)}`);
   }
   return res;
+}
+
+/** The supplied key was rejected by Google. */
+export class InvalidApiKeyError extends Error {
+  constructor(detail: string) {
+    super(`Gemini rejected the API key: ${detail}`);
+    this.name = "InvalidApiKeyError";
+  }
+}
+
+/** Cheap round-trip used to check a key before saving it. */
+export async function verifyApiKey(key: string): Promise<boolean> {
+  try {
+    await generateText({
+      apiKey: key,
+      system: "Reply with the single word OK.",
+      turns: [{ role: "user", text: "ping" }],
+      maxOutputTokens: 16,
+      thinkingBudget: 0,
+      temperature: 0,
+    });
+    return true;
+  } catch (err) {
+    if (err instanceof InvalidApiKeyError) return false;
+    throw err;
+  }
 }
 
 /** One-shot generation. Returns the model's text. */
