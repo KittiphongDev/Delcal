@@ -1,0 +1,18 @@
+node_modules
+.next
+out
+build
+.DS_Store
+*.pem
+
+# secrets — never commit
+.env
+.env*.local
+
+.vercel
+next-env.d.ts
+*.tsbuildinfo
+
+# Vendored design skill (~10MB of reference data). Reinstall with the command
+# in README.md rather than committing it — see "Design system".
+.claude/skills/
