@@ -42,7 +42,8 @@ export function ProfileScreen() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    (async () => {
+    // Errors are caught inside, so the returned promise never rejects.
+    void (async () => {
       try {
         const res = await fetch("/api/profile", { cache: "no-store" });
         const json = await res.json();
