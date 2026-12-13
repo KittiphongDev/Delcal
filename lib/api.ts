@@ -1,7 +1,5 @@
 import { NextResponse } from "next/server";
 import { UnauthorizedError } from "./auth";
-import { MissingApiKeyError } from "./api-key";
-import { InvalidApiKeyError } from "./gemini";
 
 export function ok<T>(data: T, status = 200) {
   return NextResponse.json(data, { status });
@@ -31,22 +29,6 @@ export function handler<A extends unknown[]>(
       return fail(message, 500, "server");
     }
   };
-}
-
-export function noApiKey() {
-  return fail("Add your Gemini API key in Profile first.", 400, "no_api_key");
-}
-
-/**
- * The 400 for a missing or rejected Gemini key, or null when `err` is
- * something else and should be rethrown.
- */
-export function apiKeyFailure(err: unknown): Response | null {
-  if (err instanceof MissingApiKeyError) return noApiKey();
-  if (err instanceof InvalidApiKeyError) {
-    return fail("That Gemini API key was rejected.", 400, "bad_api_key");
-  }
-  return null;
 }
 
 /** 429 with a Retry-After header, so clients can back off properly. */

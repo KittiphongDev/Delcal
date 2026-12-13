@@ -5,7 +5,6 @@ import { MissingApiKeyError, resolveApiKey } from "./api-key";
 import { localDate, shiftDate, weekday } from "./dates";
 import { bmi } from "./types";
 import type { Locale } from "./i18n";
-import { MISSIONS_PER_DAY_MAX, MISSIONS_PER_DAY_MIN } from "./limits";
 import type { Mission, MissionCategory, MissionDayDoc, UserDoc } from "./types";
 
 const CATEGORIES: MissionCategory[] = [
@@ -146,10 +145,7 @@ function fallbackMissions(user: UserDoc): GeneratedDay {
 function toMissions(generated: GeneratedDay, user: UserDoc): Mission[] {
   const xp = XP_BY_DIFFICULTY[user.profile.difficulty] ?? 20;
   return generated.missions
-    .slice(
-      0,
-      Math.max(MISSIONS_PER_DAY_MIN, Math.min(MISSIONS_PER_DAY_MAX, user.profile.missionsPerDay)),
-    )
+    .slice(0, Math.max(1, Math.min(8, user.profile.missionsPerDay)))
     .map((m, i) => ({
       id: `${Date.now().toString(36)}-${i}`,
       title: String(m.title).slice(0, 160),

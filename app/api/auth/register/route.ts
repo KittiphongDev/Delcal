@@ -6,12 +6,6 @@ import { fail, handler, ok, readJson, tooMany } from "@/lib/api";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { DEFAULT_TZ } from "@/lib/dates";
 import { DEFAULT_LOCALE, isLocale } from "@/lib/i18n";
-import {
-  BCRYPT_ROUNDS,
-  MISSIONS_PER_DAY_DEFAULT,
-  NAME_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
-} from "@/lib/limits";
 import type { UserDoc } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -27,7 +21,7 @@ interface Body {
 
 export const POST = handler(async (req: Request) => {
   // Registration is open, and every new account can spend Gemini credit.
-  const limit = await rateLimit("register", clientIp(req));
+  const limit = await rateLimit("register", clientIp(req), 5, 60 * 60 * 1000);
   if (!limit.ok) return tooMany(limit.retryAfter);
 
   await ensureIndexes();
@@ -37,13 +31,13 @@ export const POST = handler(async (req: Request) => {
   const email = (body.email ?? "").trim().toLowerCase();
   const password = body.password ?? "";
 
-  if (name.length < 1 || name.length > NAME_MAX_LENGTH) {
+  if (name.length < 1 || name.length > 60) {
     return fail("Please enter your name.", 400, "name_required");
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return fail("That email address doesn't look right.", 400, "email_invalid");
   }
-  if (password.length < PASSWORD_MIN_LENGTH) {
+  if (password.length < 8) {
     return fail("Password must be at least 8 characters.", 400, "password_short");
   }
   // The client checks this too; re-check here so the API can't be used to
@@ -63,14 +57,14 @@ export const POST = handler(async (req: Request) => {
     _id: new ObjectId(),
     email,
     name,
-    passwordHash: await bcrypt.hash(password, BCRYPT_ROUNDS),
+    passwordHash: await bcrypt.hash(password, 10),
     profile: {
       goals: [],
       focus: "",
       missionNotes: "",
       difficulty: "medium",
       timezone: body.timezone || DEFAULT_TZ,
-      missionsPerDay: MISSIONS_PER_DAY_DEFAULT,
+      missionsPerDay: 4,
       language,
       heightCm: null,
       weightKg: null,

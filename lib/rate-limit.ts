@@ -1,6 +1,5 @@
 import type { Collection } from "mongodb";
 import { getDb } from "./db";
-import { RATE_LIMITS } from "./limits";
 
 /**
  * Fixed-window rate limiting, stored in MongoDB rather than memory so it holds
@@ -36,14 +35,12 @@ export interface RateLimitResult {
   retryAfter: number;
 }
 
-export type RateLimitBucket = keyof typeof RATE_LIMITS;
-
-/** Counts one request against `bucket` for `key`; limits live in lib/limits.ts. */
 export async function rateLimit(
-  bucket: RateLimitBucket,
+  bucket: string,
   key: string,
+  limit: number,
+  windowMs: number,
 ): Promise<RateLimitResult> {
-  const { limit, windowMs } = RATE_LIMITS[bucket];
   const now = new Date();
   const id = `${bucket}:${key}`;
 

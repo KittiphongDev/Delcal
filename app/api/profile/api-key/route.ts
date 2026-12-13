@@ -4,7 +4,6 @@ import { fail, handler, ok, readJson, tooMany } from "@/lib/api";
 import { rateLimit } from "@/lib/rate-limit";
 import { encryptSecret, maskSecret } from "@/lib/secrets";
 import { verifyApiKey } from "@/lib/gemini";
-import { API_KEY_MAX_LENGTH, API_KEY_MIN_LENGTH } from "@/lib/limits";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -14,14 +13,14 @@ export const POST = handler(async (req: Request) => {
   const user = await requireUser();
 
   // Verification is an outbound call; don't let it be used as a probe oracle.
-  const limit = await rateLimit("apikey", user._id.toHexString());
+  const limit = await rateLimit("apikey", user._id.toHexString(), 10, 60 * 60 * 1000);
   if (!limit.ok) return tooMany(limit.retryAfter);
 
   const body = await readJson<{ apiKey: string }>(req);
   const key = (body.apiKey ?? "").trim();
 
   if (!key) return fail("Enter your API key.", 400, "key_empty");
-  if (key.length < API_KEY_MIN_LENGTH || key.length > API_KEY_MAX_LENGTH || /\s/.test(key)) {
+  if (key.length < 20 || key.length > 400 || /\s/.test(key)) {
     return fail("That doesn't look like an API key.", 400, "key_malformed");
   }
 

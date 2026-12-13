@@ -86,14 +86,6 @@ npm run dev
 | `OWNER_EMAILS` | Comma-separated accounts allowed to spend `GEMINI_API_KEY` |
 | `AUTH_SECRET` | Random string, 32+ characters; signs sessions **and** encrypts stored API keys |
 
-## Limits
-
-Every tunable limit lives in `lib/limits.ts`: field lengths, missions per day,
-height and weight ranges, coach history size, the leaderboard size, and the
-rate limit for each paid or abuse-prone endpoint. The API routes enforce them
-and the UI reads the same constants for its input `min`/`max`/`maxLength`, so
-change a limit there and both sides follow.
-
 ## API keys
 
 Missions and the coach are paid Gemini calls, and registration is open, so

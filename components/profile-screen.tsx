@@ -9,12 +9,6 @@ import { ApiKeyCard } from "./api-key-card";
 import { LogoutIcon } from "./icons";
 import { useI18n } from "./i18n-provider";
 import { LOCALES, LOCALE_NAMES, type Locale, type TranslationKey } from "@/lib/i18n";
-import {
-  FOCUS_MAX_LENGTH,
-  MISSION_NOTES_MAX_LENGTH,
-  MISSIONS_PER_DAY_MAX,
-  MISSIONS_PER_DAY_MIN,
-} from "@/lib/limits";
 import type { Difficulty, SafeUser } from "@/lib/types";
 
 const DIFFICULTIES: {
@@ -42,8 +36,7 @@ export function ProfileScreen() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Errors are caught inside, so the returned promise never rejects.
-    void (async () => {
+    (async () => {
       try {
         const res = await fetch("/api/profile", { cache: "no-store" });
         const json = await res.json();
@@ -191,7 +184,6 @@ export function ProfileScreen() {
           value={focus}
           onChange={(e) => setFocus(e.target.value)}
           placeholder={t("profile.focusPlaceholder")}
-          maxLength={FOCUS_MAX_LENGTH}
           className="clay-input resize-none leading-relaxed"
         />
 
@@ -214,7 +206,7 @@ export function ProfileScreen() {
           onChange={(e) => setMissionNotes(e.target.value)}
           placeholder={t("profile.missionNotesPlaceholder")}
           aria-describedby="mission-notes-hint"
-          maxLength={MISSION_NOTES_MAX_LENGTH}
+          maxLength={600}
           className="clay-input resize-none leading-relaxed"
         />
 
@@ -262,8 +254,8 @@ export function ProfileScreen() {
         <input
           id="count"
           type="range"
-          min={MISSIONS_PER_DAY_MIN}
-          max={MISSIONS_PER_DAY_MAX}
+          min={1}
+          max={8}
           step={1}
           value={user.profile.missionsPerDay}
           onChange={(e) => patch({ missionsPerDay: Number(e.target.value) })}
