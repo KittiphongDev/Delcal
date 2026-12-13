@@ -3,6 +3,7 @@ import { ensureIndexes, users } from "./db";
 import { levelFromXp } from "./levels";
 import { liveStreak } from "./progress";
 import { localDate } from "./dates";
+import { LEADERBOARD_TOP_LIMIT } from "./limits";
 import type { UserDoc } from "./types";
 
 export interface LeaderboardEntry {
@@ -22,8 +23,6 @@ export interface Leaderboard {
   totalPlayers: number;
 }
 
-const TOP_LIMIT = 25;
-
 /** Only ever exposes display names — never email addresses. */
 export async function getLeaderboard(viewer: UserDoc): Promise<Leaderboard> {
   await ensureIndexes();
@@ -36,7 +35,7 @@ export async function getLeaderboard(viewer: UserDoc): Promise<Leaderboard> {
     col
       .find({}, { projection })
       .sort({ "stats.xp": -1, _id: 1 })
-      .limit(TOP_LIMIT)
+      .limit(LEADERBOARD_TOP_LIMIT)
       .toArray(),
     col.countDocuments({}),
     // Rank = how many people have strictly more XP, plus one.
