@@ -4,6 +4,7 @@ import { users } from "./db";
 import { COOKIE_NAME, MAX_AGE_SECONDS, readSession, signSession } from "./session";
 import { DEFAULT_LOCALE, LANG_COOKIE, type Locale } from "./i18n";
 import { usesServerKey } from "./api-key";
+import { ONE_YEAR_SECONDS } from "./limits";
 import type { SafeUser, UserDoc } from "./types";
 
 export { COOKIE_NAME, readSession, signSession };
@@ -26,7 +27,7 @@ export async function setLanguageCookie(locale: Locale): Promise<void> {
     httpOnly: false, // the client updates it too when the user switches language
     sameSite: "lax",
     path: "/",
-    maxAge: 60 * 60 * 24 * 365,
+    maxAge: ONE_YEAR_SECONDS,
   });
 }
 

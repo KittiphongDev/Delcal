@@ -2,6 +2,16 @@ import { users } from "@/lib/db";
 import { requireUser, setLanguageCookie, toSafeUser } from "@/lib/auth";
 import { handler, ok, readJson } from "@/lib/api";
 import { isLocale } from "@/lib/i18n";
+import {
+  FOCUS_MAX_LENGTH,
+  GOAL_MAX_LENGTH,
+  GOALS_MAX_COUNT,
+  HEIGHT_CM_RANGE,
+  MISSION_NOTES_MAX_LENGTH,
+  MISSIONS_PER_DAY_MAX,
+  MISSIONS_PER_DAY_MIN,
+  WEIGHT_KG_RANGE,
+} from "@/lib/limits";
 import type { Difficulty, UserProfile } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -32,17 +42,17 @@ export const PATCH = handler(async (req: Request) => {
 
   if (Array.isArray(body.goals)) {
     set["profile.goals"] = body.goals
-      .map((g) => String(g).trim().slice(0, 140))
+      .map((g) => String(g).trim().slice(0, GOAL_MAX_LENGTH))
       .filter(Boolean)
-      .slice(0, 8);
+      .slice(0, GOALS_MAX_COUNT);
   }
 
   if (typeof body.focus === "string") {
-    set["profile.focus"] = body.focus.trim().slice(0, 300);
+    set["profile.focus"] = body.focus.trim().slice(0, FOCUS_MAX_LENGTH);
   }
 
   if (typeof body.missionNotes === "string") {
-    set["profile.missionNotes"] = body.missionNotes.trim().slice(0, 600);
+    set["profile.missionNotes"] = body.missionNotes.trim().slice(0, MISSION_NOTES_MAX_LENGTH);
   }
 
   if (typeof body.difficulty === "string" && DIFFICULTIES.includes(body.difficulty)) {
@@ -52,7 +62,10 @@ export const PATCH = handler(async (req: Request) => {
   if (body.missionsPerDay !== undefined) {
     const n = Number(body.missionsPerDay);
     if (Number.isFinite(n)) {
-      set["profile.missionsPerDay"] = Math.min(8, Math.max(1, Math.round(n)));
+      set["profile.missionsPerDay"] = Math.min(
+        MISSIONS_PER_DAY_MAX,
+        Math.max(MISSIONS_PER_DAY_MIN, Math.round(n)),
+      );
     }
   }
 
@@ -66,10 +79,10 @@ export const PATCH = handler(async (req: Request) => {
     await setLanguageCookie(body.language);
   }
 
-  const height = clampNumber(body.heightCm, 50, 260);
+  const height = clampNumber(body.heightCm, HEIGHT_CM_RANGE.min, HEIGHT_CM_RANGE.max);
   if (height !== undefined) set["profile.heightCm"] = height;
 
-  const weight = clampNumber(body.weightKg, 20, 400);
+  const weight = clampNumber(body.weightKg, WEIGHT_KG_RANGE.min, WEIGHT_KG_RANGE.max);
   if (weight !== undefined) set["profile.weightKg"] = weight;
 
   if (Object.keys(set).length === 0) {
