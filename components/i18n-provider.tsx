@@ -10,6 +10,7 @@ import {
   type TranslationKey,
   type Vars,
 } from "@/lib/i18n";
+import { ONE_YEAR_SECONDS } from "@/lib/limits";
 
 interface I18nState {
   locale: Locale;
@@ -47,7 +48,7 @@ export function I18nProvider({
     setLocaleState(next);
     document.documentElement.lang = next;
     // Mirror into the cookie so the next server render agrees.
-    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+    document.cookie = `${LANG_COOKIE}=${next}; path=/; max-age=${ONE_YEAR_SECONDS}; samesite=lax`;
   }, []);
 
   const value = useMemo<I18nState>(

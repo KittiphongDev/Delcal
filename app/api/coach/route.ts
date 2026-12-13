@@ -1,7 +1,7 @@
 import { ObjectId } from "mongodb";
 import { chatMessages } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { fail, handler, ok, readJson, tooMany } from "@/lib/api";
+import { fail, handler, noApiKey, ok, readJson, tooMany } from "@/lib/api";
 import { rateLimit } from "@/lib/rate-limit";
 import { resolveApiKey } from "@/lib/api-key";
 import { streamText, type GeminiTurn } from "@/lib/gemini";
@@ -9,11 +9,10 @@ import { getOrCreateDay } from "@/lib/missions";
 import { localDate, prettyDate } from "@/lib/dates";
 import { bmi, type UserDoc } from "@/lib/types";
 import { liveStreak } from "@/lib/progress";
+import { COACH_HISTORY_LIMIT, COACH_MESSAGE_MAX_LENGTH } from "@/lib/limits";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
-
-const HISTORY_LIMIT = 30;
 
 export const GET = handler(async () => {
   const user = await requireUser();
@@ -21,7 +20,7 @@ export const GET = handler(async () => {
   const history = await col
     .find({ userId: user._id })
     .sort({ createdAt: -1 })
-    .limit(HISTORY_LIMIT)
+    .limit(COACH_HISTORY_LIMIT)
     .toArray();
 
   return ok({
@@ -101,17 +100,19 @@ export const POST = handler(async (req: Request) => {
   const message = (body.message ?? "").trim();
 
   if (!message) return fail("Say something first.", 400, "message_empty");
-  if (message.length > 4000) return fail("That message is too long.", 400, "message_long");
+  if (message.length > COACH_MESSAGE_MAX_LENGTH) {
+    return fail("That message is too long.", 400, "message_long");
+  }
 
   // Each reply is a paid Gemini call, billed to whoever owns the key.
-  const limit = await rateLimit("coach", user._id.toHexString(), 40, 60 * 60 * 1000);
+  const limit = await rateLimit("coach", user._id.toHexString());
   if (!limit.ok) return tooMany(limit.retryAfter);
 
   let apiKey: string;
   try {
     apiKey = resolveApiKey(user);
   } catch {
-    return fail("Add your Gemini API key in Profile first.", 400, "no_api_key");
+    return noApiKey();
   }
 
   const col = await chatMessages();
@@ -119,7 +120,7 @@ export const POST = handler(async (req: Request) => {
   const priorDocs = await col
     .find({ userId: user._id })
     .sort({ createdAt: -1 })
-    .limit(HISTORY_LIMIT)
+    .limit(COACH_HISTORY_LIMIT)
     .toArray();
 
   const turns: GeminiTurn[] = priorDocs

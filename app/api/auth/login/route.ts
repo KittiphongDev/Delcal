@@ -26,7 +26,7 @@ export const POST = handler(async (req: Request) => {
   }
 
   // Slows credential stuffing without locking a real user out for long.
-  const limit = await rateLimit("login", clientIp(req), 15, 15 * 60 * 1000);
+  const limit = await rateLimit("login", clientIp(req));
   if (!limit.ok) return tooMany(limit.retryAfter);
 
   const col = await users();

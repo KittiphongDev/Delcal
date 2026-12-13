@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { PencilIcon, RulerIcon, ScaleIcon } from "./icons";
 import { useI18n } from "./i18n-provider";
+import { HEIGHT_CM_RANGE, WEIGHT_KG_RANGE } from "@/lib/limits";
 import { bmi, bmiBand, type SafeUser } from "@/lib/types";
 
 /** Height / weight / BMI, editable in place. Shown on the Today screen. */
@@ -67,8 +68,8 @@ export function BodyCard({
             unit={t("body.cm")}
             value={height}
             onChange={setHeight}
-            min={50}
-            max={260}
+            min={HEIGHT_CM_RANGE.min}
+            max={HEIGHT_CM_RANGE.max}
           />
           <NumberField
             id="weight"
@@ -76,8 +77,8 @@ export function BodyCard({
             unit={t("body.kg")}
             value={weight}
             onChange={setWeight}
-            min={20}
-            max={400}
+            min={WEIGHT_KG_RANGE.min}
+            max={WEIGHT_KG_RANGE.max}
           />
         </div>
 
